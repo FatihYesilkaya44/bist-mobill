@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BIST AI" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>🏛️ BIST AI 7/24 Mobil Terminal & Sanal Ofis</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #161b22;
+      --card2: #0d1117;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --blue: #58a6ff;
+      --blue-bg: #1f6feb;
+      --green: #3fb950;
+      --green-bg: #238636;
+      --red: #f85149;
+      --red-bg: #da3633;
+      --amber: #d29922;
+      --purple: #bc8cff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    /* Üst Başlık */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(13, 17, 23, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .app-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+    .app-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .live-pill {
+      background: rgba(35, 134, 54, 0.2);
+      border: 1px solid var(--green-bg);
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 1.6s infinite; }
+    @keyframes blink { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+    /* Makro Kayar Şerit */
+    .macro-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 14px;
+      background: var(--card2);
+      border-bottom: 1px solid #21262d;
+      scrollbar-width: none;
+    }
+    .macro-strip::-webkit-scrollbar { display: none; }
+    .macro-chip {
+      flex: 0 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      min-width: 112px;
+    }
+    .macro-chip .m-lbl { font-size: 10px; color: var(--muted); }
+    .macro-chip .m-val { font-size: 13px; font-weight: 700; margin-top: 2px; }
+    .macro-chip .m-chg { font-size: 10px; font-weight: 700; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    /* Sayfa Kapsayıcı */
+    .page { display: none; padding: 12px 14px; max-width: 720px; margin: 0 auto; }
+    .page.active { display: block; }
+
+    /* KPI 2x2 Grid */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .kpi-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi-box .k-lbl { font-size: 11px; color: var(--muted); }
+    .kpi-box .k-val { font-size: 18px; font-weight: 800; margin-top: 3px; }
+    .kpi-box .k-sub { font-size: 10px; color: var(--green); margin-top: 2px; }
+
+    /* Bilgi Kutusu */
+    .info-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green-bg);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #c9d1d9;
+      margin-bottom: 12px;
+    }
+
+    /* Filtre Hapları */
+    .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .f-pill {
+      flex: 0 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .f-pill.active { background: var(--blue-bg); border-color: var(--blue); color: #fff; }
+
+    /* Hisse Kartları */
+    .stock-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .sc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .sc-ticker { font-size: 16px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .sc-price { font-size: 14px; font-weight: 700; }
+    .badge {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .b-ok { background: var(--green-bg); }
+    .b-blue { background: var(--blue-bg); }
+    .b-purple { background: #6e40c9; }
+    .b-warn { background: #9e6a03; }
+    .b-bad { background: var(--red-bg); }
+
+    .sc-levels {
+      background: var(--card2);
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.6;
+      margin: 7px 0;
+    }
+    .sc-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--muted); }
+    .sc-actions { display: flex; gap: 8px; margin-top: 9px; }
+    .btn {
+      flex: 1;
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-primary { background: var(--blue-bg); border-color: var(--blue); color: #fff; }
+    .btn-green { background: var(--green-bg); border-color: var(--green); color: #fff; }
+
+    /* Arama Kutusu */
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .inp {
+      flex: 1;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .inp:focus { border-color: var(--blue); }
+
+    /* Röntgen Takas Barları */
+    .bar-row { margin-bottom: 7px; }
+    .bar-lbl { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px; }
+    .bar-track { height: 7px; background: #21262d; border-radius: 4px; overflow: hidden; }
+    .bar-fill-g { height: 100%; background: var(--green); border-radius: 4px; }
+    .bar-fill-r { height: 100%; background: var(--red); border-radius: 4px; }
+
+    /* Sanal Ofis Mobil Canvas */
+    .office-wrap {
+      position: relative;
+      background: #121824;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    #mobileOfficeCanvas { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+    .agent-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .ag-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+    .ag-btn.active { background: var(--blue-bg); border-color: var(--blue); color: #fff; }
+    .radio-box {
+      background: #090d13;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 9px;
+      font-family: monospace;
+      font-size: 11px;
+      max-height: 155px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* Alt Navigasyon Çubuğu */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(13, 17, 23, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-item {
+      flex: 1;
+      border: none;
+      background: none;
+      color: var(--muted);
+      padding: 8px 2px 7px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-item .ni { font-size: 18px; line-height: 1; }
+    .nav-item.active { color: var(--blue); }
+
+    .sec-title { font-size: 13px; font-weight: 700; color: var(--text); margin: 12px 0 8px 0; display: flex; align-items: center; gap: 6px; }
+    table.m-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+    table.m-tbl th, table.m-tbl td { padding: 7px 6px; border-bottom: 1px solid #21262d; text-align: left; }
+    table.m-tbl th { color: var(--muted); font-weight: 600; background: var(--card2); }
+  </style>
+</head>
+<body>
+
+  <!-- ÜST BAŞLIK -->
+  <header class="app-header">
+    <div>
+      <div class="app-title">🏛️ BIST AI 7/24 Mobil</div>
+      <div class="app-sub" id="hdr-sub">Veri yükleniyor...</div>
+    </div>
+    <div class="live-pill">
+      <span class="dot"></span>
+      <span id="hdr-seans">7/24 BULUT</span>
+    </div>
+  </header>
+
+  <!-- KÜRESEL MAKRO ŞERİDİ -->
+  <div class="macro-strip" id="macro-strip"></div>
+
+  <!-- SEKME 1: YARIN YÜKSELİŞ ADAYLARI -->
+  <main id="page-yarin" class="page active">
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="k-lbl">🏆 3/3 Tam Mutabakat</div>
+        <div class="k-val" id="kpi-mutabakat">-</div>
+        <div class="k-sub">En Yüksek Güven</div>
+      </div>
+      <div class="kpi-box">
+        <div class="k-lbl">🧠 Alpha İsabeti (T+1)</div>
+        <div class="k-val" id="kpi-alpha">-</div>
+        <div class="k-sub" id="kpi-islem">-</div>
+      </div>
+      <div class="kpi-box">
+        <div class="k-lbl">📊 Piyasa Medyanı</div>
+        <div class="k-val" id="kpi-piyasa">-</div>
+        <div class="k-sub" id="kpi-rejim">-</div>
+      </div>
+      <div class="kpi-box">
+        <div class="k-lbl">🐋 BofA >500K Alış</div>
+        <div class="k-val" id="kpi-bofa">-</div>
+        <div class="k-sub" id="kpi-veto">-</div>
+      </div>
+    </div>
+
+    <div class="info-banner">
+      <b>🧭 Yarın Sabah (09:55–10:15) Takip Kuralı:</b> Sabah <b>İdeal Giriş</b> bandında açılan ve hacim desteği gören adaylar önceliklidir. <b>Gap İptal (+%3.5)</b> üstünde açılanları kovalama.
+    </div>
+
+    <div class="pill-row">
+      <button class="f-pill active" onclick="setYarinMod('guvenilir', this)">🏆 En Güvenilir Adaylar</button>
+      <button class="f-pill" onclick="setYarinMod('sikisma', this)">⚡ Sıkışma (&gt;%80)</button>
+      <button class="f-pill" onclick="setYarinMod('tumu', this)">🔥 Tüm Likit Adaylar</button>
+    </div>
+
+    <div id="yarin-list"></div>
+  </main>
+
+  <!-- SEKME 2: TÜM RADAR & BOFA -->
+  <section id="page-radar" class="page">
+    <div class="search-bar">
+      <input id="radar-search" class="inp" type="text" placeholder="🔍 Hisse Kodu Ara (Örn: ENERY, OZYSR, THYAO)" oninput="renderRadar()" />
+    </div>
+    <div class="pill-row">
+      <button class="f-pill active" onclick="setRadarFilt('temiz', this)">🛡️ Likit &amp; Vetosuz</button>
+      <button class="f-pill" onclick="setRadarFilt('mutabakat', this)">🏆 3/3 Mutabakat</button>
+      <button class="f-pill" onclick="setRadarFilt('bofa', this)">🐋 BofA Toplayan</button>
+      <button class="f-pill" onclick="setRadarFilt('tuzak', this)">⚠️ Veto / Tuzak</button>
+      <button class="f-pill" onclick="setRadarFilt('hepsi', this)">📋 Tümü (620)</button>
+    </div>
+    <div id="radar-count" style="font-size:11px; color:var(--muted); margin-bottom:8px;"></div>
+    <div id="radar-list"></div>
+  </section>
+
+  <!-- SEKME 3: TEKİL HİSSE DERİN AKD & TAKAS RÖNTGENİ -->
+  <section id="page-rontgen" class="page">
+    <div class="search-bar">
+      <input id="rontgen-inp" class="inp" type="text" placeholder="Hisse Kodu (Örn: OZYSR)" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter')openRontgen(this.value)" />
+      <button class="btn btn-primary" style="flex:0 0 auto; padding:0 16px;" onclick="openRontgen(document.getElementById('rontgen-inp').value)">İncele</button>
+    </div>
+    <div class="pill-row" id="rontgen-chips"></div>
+    <div id="rontgen-body"></div>
+  </section>
+
+  <!-- SEKME 4: MOBİL 4-AJAN SANAL OFİS -->
+  <section id="page-ofis" class="page">
+    <div class="search-bar">
+      <input id="ofis-inp" class="inp" type="text" placeholder="4 Ajan Konseyine Sor (Örn: ENERY)" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter')askOfficeCouncil()" />
+      <button class="btn btn-green" style="flex:0 0 auto; padding:0 14px;" onclick="askOfficeCouncil()">Konseyi Topla</button>
+    </div>
+
+    <div class="office-wrap">
+      <canvas id="mobileOfficeCanvas" width="420" height="270"></canvas>
+    </div>
+
+    <div class="agent-grid">
+      <button class="ag-btn active" onclick="selectMobAgent(0, this)">🤖 QUANT-X</button>
+      <button class="ag-btn" onclick="selectMobAgent(1, this)">🐋 BOFA</button>
+      <button class="ag-btn" onclick="selectMobAgent(2, this)">🛡️ SENTINEL</button>
+      <button class="ag-btn" onclick="selectMobAgent(3, this)">🧠 NEXUS</button>
+    </div>
+
+    <div class="stock-card" id="ofis-agent-card"></div>
+
+    <div class="sec-title">📻 Ofis İçi Canlı Telsiz Akışı</div>
+    <div class="radio-box" id="ofis-radio"></div>
+  </section>
+
+  <!-- SEKME 5: PORTFÖYÜM & ÖĞRENME KARNESİ -->
+  <section id="page-portfoy" class="page">
+    <div class="sec-title">💼 Takip Ettiğim / Elimdeki Hisseler</div>
+    <div class="stock-card">
+      <div style="display:grid; grid-template-columns:1.2fr 1fr 1fr 1fr; gap:6px; margin-bottom:8px;">
+        <input id="pf-kod" class="inp" style="padding:7px 8px; font-size:12px; text-transform:uppercase;" placeholder="KOD" />
+        <input id="pf-mal" class="inp" style="padding:7px 8px; font-size:12px;" type="number" step="0.01" placeholder="Maliyet" />
+        <input id="pf-hed" class="inp" style="padding:7px 8px; font-size:12px;" type="number" step="0.01" placeholder="Hedef" />
+        <input id="pf-stp" class="inp" style="padding:7px 8px; font-size:12px;" type="number" step="0.01" placeholder="Stop" />
+      </div>
+      <button class="btn btn-green" style="width:100%;" onclick="savePortfolioItem()">➕ Hisselerime Ekle / Güncelle</button>
+    </div>
+    <div id="pf-list"></div>
+
+    <div class="sec-title">📏 Dürüst Walk-Forward Alpha Karnesi</div>
+    <div class="stock-card" style="overflow-x:auto;" id="karne-ablasyon"></div>
+
+    <div class="sec-title">🛡️ Sentinel-9 Öğrenilen Canlı Kurallar</div>
+    <div id="karne-dersler"></div>
+
+    <div class="sec-title">📒 Canlı Değiştirilemez Tahmin Defteri</div>
+    <div class="stock-card" style="overflow-x:auto;" id="karne-defter"></div>
+  </section>
+
+  <!-- ALT NAVİGASYON BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('yarin', this)"><span class="ni">🚀</span><span>Yarın</span></button>
+    <button class="nav-item" onclick="switchTab('radar', this)"><span class="ni">📊</span><span>Radar</span></button>
+    <button class="nav-item" onclick="switchTab('rontgen', this)"><span class="ni">🔍</span><span>Röntgen</span></button>
+    <button class="nav-item" onclick="switchTab('ofis', this)"><span class="ni">🏢</span><span>Sanal Ofis</span></button>
+    <button class="nav-item" onclick="switchTab('portfoy', this)"><span class="ni">💼</span><span>Portföy</span></button>
+  </nav>
+
+  <script src="./mobil_veri.js"></script>
+  <script>
+    const D = window.BIST_MOBIL_DATA || { hisseler: [], takas: {}, makro: {}, dersler: [], portfoy: [] };
+    const STOCK_MAP = {};
+    (D.hisseler || []).forEach(x => { STOCK_MAP[x.h] = x; });
+
+    let yarinMod = 'guvenilir';
+    let radarFilt = 'temiz';
+    let rontgenMod = 'kumulatif';
+    let currentRontgenTicker = 'ENERY';
+
+    const fmtInt = (n) => Number(n || 0).toLocaleString('tr-TR');
+    const fmtSign = (n) => (n > 0 ? '+' : '') + Number(n || 0).toLocaleString('tr-TR');
+
+    function decisionBadge(k) {
+      if (k === 'TAM_MUTABAKAT_AL' || k === 'ONAY' || k === 'TEMİZ') return `<span class="badge b-ok">${k}</span>`;
+      if (k === 'KURUMSAL_ONAY') return `<span class="badge b-blue">${k}</span>`;
+      if (k === 'MOMENTUM_ONAY') return `<span class="badge b-purple">${k}</span>`;
+      if (k === 'SENTINEL_VETO' || k === 'VETO' || k === 'RED' || k === 'KONSEY_RED') return `<span class="badge b-bad">${k}</span>`;
+      return `<span class="badge b-warn">${k}</span>`;
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + id).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 1. Üst Başlık & Makro Şerit
+    function initHeaderAndMacro() {
+      document.getElementById('hdr-sub').innerText = `Son Seans: ${D.son_seans || '-'} • Güncelleme: ${D.uretim_zamani || '-'}`;
+      document.getElementById('hdr-seans').innerText = `${D.seans_sayisi || 0} SEANS`;
+
+      document.getElementById('kpi-mutabakat').innerText = `${D.mutabakat_sayisi || 0} Hisse`;
+      document.getElementById('kpi-alpha').innerText = `%${D.basari_orani || 0}`;
+      document.getElementById('kpi-islem').innerText = `${fmtInt(D.toplam_islem)} gerçekçi işlem`;
+      const pm = Number(D.piyasa_medyan || 0);
+      const pmEl = document.getElementById('kpi-piyasa');
+      pmEl.innerText = `%${pm >= 0 ? '+' : ''}${pm.toFixed(2)}`;
+      pmEl.className = 'k-val ' + (pm >= 0 ? 'pos' : 'neg');
+      document.getElementById('kpi-rejim').innerText = pm < -1.0 ? '🚨 Nakit Kalkanı' : '🟢 Normal Rejim';
+      const bofa500 = (D.hisseler || []).filter(x => x.bofa > 500000).length;
+      document.getElementById('kpi-bofa').innerText = `${bofa500} Hisse`;
+      document.getElementById('kpi-veto').innerText = `${D.veto_sayisi || 0} Sentinel Veto`;
+
+      const mOrder = [
+        ['PETROL', '🛢️ Brent', '$'],
+        ['ONS_ALTIN', '🥇 Ons Altın', '$'],
+        ['USD_TRY', '💵 Dolar/TL', '₺'],
+        ['EUR_TRY', '💶 Euro/TL', '₺'],
+        ['EUR_USD', '⚖️ EUR/USD', '']
+      ];
+      const mHtml = mOrder.map(([k, ad, sym]) => {
+        const m = (D.makro || {})[k];
+        if (!m) return '';
+        const chg = Number(m.gunluk_fark_yuzde || 0);
+        const val = k === 'EUR_USD' ? Number(m.son_fiyat).toFixed(4) : `${sym}${Number(m.son_fiyat).toFixed(2)}`;
+        return `<div class="macro-chip">
+          <div class="m-lbl">${ad}</div>
+          <div class="m-val">${val}</div>
+          <div class="m-chg ${chg >= 0 ? 'pos' : 'neg'}">%${chg >= 0 ? '+' : ''}${chg.toFixed(2)}</div>
+        </div>`;
+      }).join('');
+      document.getElementById('macro-strip').innerHTML = mHtml;
+    }
+
+    // 2. SEKME 1: YARIN YÜKSELİŞ ADAYLARI
+    function setYarinMod(m, btn) {
+      yarinMod = m;
+      btn.parentElement.querySelectorAll('.f-pill').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      renderYarin();
+    }
+
+    function renderYarin() {
+      const onaySet = new Set(['TAM_MUTABAKAT_AL', 'KURUMSAL_ONAY', 'MOMENTUM_ONAY']);
+      let list = (D.hisseler || []).filter(x => x.lik === 1 && x.sd !== 'VETO');
+      if (yarinMod === 'guvenilir') {
+        list = list.filter(x => onaySet.has(x.karar) && x.gf < 9.0 && x.rsi < 75 && (x.bofa > 0 || x.smart > 0));
+      } else if (yarinMod === 'sikisma') {
+        list = list.filter(x => x.top5 >= 80.0 && Math.abs(x.cdiff) <= 3.0 && x.gf < 9.0);
+      }
+      const rankMap = { 'TAM_MUTABAKAT_AL': 0, 'KURUMSAL_ONAY': 1, 'MOMENTUM_ONAY': 2, 'İZLEME_NÖTR': 3 };
+      list.sort((a, b) => ((rankMap[a.karar] ?? 4) - (rankMap[b.karar] ?? 4)) || (b.skor - a.skor));
+      const top = list.slice(0, 12);
+
+      if (!top.length) {
+        document.getElementById('yarin-list').innerHTML = `<div class="stock-card">Bu filtrede aday bulunamadı; "Tüm Likit Adaylar" sekmesine dokunun.</div>`;
+        return;
+      }
+
+      document.getElementById('yarin-list').innerHTML = top.map((r, i) => {
+        const gAlt = (Math.min(r.kap, r.mal) * 0.995).toFixed(2);
+        const gUst = (r.kap * 1.022).toFixed(2);
+        const gapIptal = (r.kap * 1.035).toFixed(2);
+        const tp1 = (r.kap + (r.hedef - r.kap) * 0.5).toFixed(2);
+        return `<div class="stock-card">
+          <div class="sc-top">
+            <div class="sc-ticker">#${i + 1} ${r.h} <span class="sc-price ${r.gf >= 0 ? 'pos' : 'neg'}">${r.kap.toFixed(2)} TL (%${r.gf >= 0 ? '+' : ''}${r.gf.toFixed(2)})</span></div>
+            ${decisionBadge(r.karar)}
+          </div>
+          <div class="sc-meta">
+            <span>Skor: <b style="color:#fff;">${r.skor.toFixed(1)}/100</b></span>
+            <span>Kalıp: <b>${r.kalip}</b></span>
+            <span>İlk 5: <b>%${r.top5.toFixed(1)}</b></span>
+          </div>
+          <div class="sc-levels">
+            🟢 <b>Sabah Giriş:</b> ${gAlt} – ${gUst} TL &nbsp;|&nbsp; ⚠️ <b>Gap İptal:</b> &gt;${gapIptal} TL<br>
+            🎯 <b>TP1:</b> ${tp1} TL &nbsp;|&nbsp; 🚀 <b>ATR Hedef:</b> ${r.hedef.toFixed(2)} TL (+%${r.hpct})<br>
+            🛑 <b>ATR Stop:</b> ${r.stop.toFixed(2)} TL (-%${r.spct}) &nbsp;|&nbsp; 🏦 <b>Kurum Mal.:</b> ${r.mal.toFixed(2)} TL
+          </div>
+          <div class="sc-meta">
+            <span>🐋 BofA: <b class="${r.bofa >= 0 ? 'pos' : 'neg'}">${fmtSign(r.bofa)}</b></span>
+            <span>📊 RVol: <b>${r.rvol}x</b></span>
+            <span>📈 RSI: <b>${r.rsi.toFixed(0)}</b></span>
+          </div>
+          <div class="sc-actions">
+            <button class="btn btn-primary" onclick="jumpRontgen('${r.h}')">🔍 Takas Röntgeni</button>
+            <button class="btn" onclick="quickAddPortfolio('${r.h}')">⭐ Takibime Ekle</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // 3. SEKME 2: RADAR
+    function setRadarFilt(f, btn) {
+      radarFilt = f;
+      btn.parentElement.querySelectorAll('.f-pill').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      renderRadar();
+    }
+
+    function renderRadar() {
+      const q = (document.getElementById('radar-search').value || '').trim().toUpperCase();
+      let list = (D.hisseler || []).slice();
+      if (q) {
+        list = list.filter(x => x.h.includes(q));
+      } else {
+        if (radarFilt === 'temiz') list = list.filter(x => x.lik === 1 && x.sd !== 'VETO');
+        else if (radarFilt === 'mutabakat') list = list.filter(x => x.karar === 'TAM_MUTABAKAT_AL');
+        else if (radarFilt === 'bofa') list = list.filter(x => x.bofa > 250000).sort((a, b) => b.bofa - a.bofa);
+        else if (radarFilt === 'tuzak') list = list.filter(x => x.sd === 'VETO' || x.kalip === 'YEMLEME_TUZAK');
+      }
+      document.getElementById('radar-count').innerText = `Toplam ${list.length} hisse eşleşti (ilk 40 gösteriliyor)`;
+      document.getElementById('radar-list').innerHTML = list.slice(0, 40).map(r => `
+        <div class="stock-card" onclick="jumpRontgen('${r.h}')" style="cursor:pointer;">
+          <div class="sc-top">
+            <div class="sc-ticker">${r.h} <span class="sc-price ${r.gf >= 0 ? 'pos' : 'neg'}">${r.kap.toFixed(2)} TL (%${r.gf >= 0 ? '+' : ''}${r.gf.toFixed(2)})</span></div>
+            ${decisionBadge(r.karar)}
+          </div>
+          <div class="sc-meta">
+            <span>Skor: <b style="color:#fff;">${r.skor.toFixed(1)}</b></span>
+            <span>🐋 BofA: <b class="${r.bofa >= 0 ? 'pos' : 'neg'}">${fmtSign(r.bofa)}</b></span>
+            <span>🛑 ${r.stop.toFixed(2)} / 🎯 ${r.hedef.toFixed(2)}</span>
+          </div>
+          <div style="font-size:11px; color:var(--blue); margin-top:5px;">${r.ozet}</div>
+        </div>
+      `).join('');
+    }
+
+    // 4. SEKME 3: HİSSE DERİN AKD & TAKAS RÖNTGENİ
+    function jumpRontgen(kod) {
+      const navBtn = document.querySelectorAll('.nav-item')[2];
+      switchTab('rontgen', navBtn);
+      openRontgen(kod);
+    }
+
+    function setRontgenMod(m) {
+      rontgenMod = m;
+      openRontgen(currentRontgenTicker);
+    }
+
+    function openRontgen(kodRaw) {
+      const kod = (kodRaw || currentRontgenTicker || 'ENERY').trim().toUpperCase();
+      document.getElementById('rontgen-inp').value = kod;
+      const r = STOCK_MAP[kod];
+      const box = document.getElementById('rontgen-body');
+      if (!r) {
+        box.innerHTML = `<div class="stock-card" style="color:var(--red);">⚠️ <b>${kod}</b> veritabanında bulunamadı.</div>`;
+        return;
+      }
+      currentRontgenTicker = kod;
+      const tk = (D.takas || {})[kod] || { ka: [], ks: [], ga: [], gs: [] };
+      const alList = rontgenMod === 'kumulatif' ? tk.ka : tk.ga;
+      const satList = rontgenMod === 'kumulatif' ? tk.ks : tk.gs;
+      const maxAl = Math.max(1, ...alList.map(x => Math.abs(x[1])));
+      const maxSat = Math.max(1, ...satList.map(x => Math.abs(x[1])));
+
+      const alHtml = alList.length ? alList.map(x => {
+        const pct = Math.min(100, Math.round(Math.abs(x[1]) / maxAl * 100));
+        const malTxt = x[2] ? ` • Mal: ${Number(x[2]).toFixed(2)} TL` : '';
+        return `<div class="bar-row">
+          <div class="bar-lbl"><span><b>${x[0]}</b>${malTxt}</span><span class="pos">+${fmtInt(x[1])} lot</span></div>
+          <div class="bar-track"><div class="bar-fill-g" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('') : '<div style="font-size:11px;color:var(--muted);">Veri yok</div>';
+
+      const satHtml = satList.length ? satList.map(x => {
+        const pct = Math.min(100, Math.round(Math.abs(x[1]) / maxSat * 100));
+        const malTxt = x[2] ? ` • Mal: ${Number(x[2]).toFixed(2)} TL` : '';
+        return `<div class="bar-row">
+          <div class="bar-lbl"><span><b>${x[0]}</b>${malTxt}</span><span class="neg">${fmtInt(x[1])} lot</span></div>
+          <div class="bar-track"><div class="bar-fill-r" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('') : '<div style="font-size:11px;color:var(--muted);">Veri yok</div>';
+
+      box.innerHTML = `
+        <div class="stock-card">
+          <div class="sc-top">
+            <div class="sc-ticker">${r.h} <span class="sc-price ${r.gf >= 0 ? 'pos' : 'neg'}">${r.kap.toFixed(2)} TL (%${r.gf >= 0 ? '+' : ''}${r.gf.toFixed(2)})</span></div>
+            ${decisionBadge(r.karar)}
+          </div>
+          <div class="sc-levels">
+            🤖 <b>QUANT-X:</b> ${decisionBadge(r.qo)} ${r.qy}<br>
+            🐋 <b>CYBER-BOFA:</b> ${decisionBadge(r.bo)} ${r.by}<br>
+            🛡️ <b>SENTINEL-9:</b> ${decisionBadge(r.sd)} ${r.sy}<br>
+            🧠 <b>NEXUS-PRIME (${r.skor.toFixed(1)}p):</b> <span style="color:var(--blue);">${r.ozet}</span><br>
+            🛑 <b>ATR Stop:</b> ${r.stop.toFixed(2)} TL (-%${r.spct}) &nbsp;|&nbsp; 🎯 <b>ATR Hedef:</b> ${r.hedef.toFixed(2)} TL (+%${r.hpct})
+          </div>
+          <button class="btn btn-green" style="width:100%;" onclick="quickAddPortfolio('${r.h}')">⭐ Portföy Takibime Ekle (${r.h})</button>
+        </div>
+
+        <div class="pill-row">
+          <button class="f-pill ${rontgenMod === 'kumulatif' ? 'active' : ''}" onclick="setRontgenMod('kumulatif')">🏛️ Tüm Zamanlar Kümülatif (${D.seans_sayisi}G)</button>
+          <button class="f-pill ${rontgenMod === 'gunluk' ? 'active' : ''}" onclick="setRontgenMod('gunluk')">📅 Son Seans (${D.son_seans})</button>
+        </div>
+
+        <div class="stock-card">
+          <div class="sec-title" style="margin-top:0;">🟢 En Çok Toplayan İlk 5 Kurum</div>
+          ${alHtml}
+          <div class="sec-title">🔴 En Çok Boşaltan İlk 5 Kurum</div>
+          ${satHtml}
+        </div>
+      `;
+    }
+
+    // 5. SEKME 4: MOBİL SANAL OFİS (4 AJAN PİKSEL CANVAS)
+    const mobAgents = [
+      { id: 0, name: 'QUANT-X', role: 'Fiyat, Hacim & RSI Motoru', icon: '🤖', color: '#58a6ff', dx: 65, dy: 82 },
+      { id: 1, name: 'CYBER-BOFA', role: 'BofA & Kurumsal Balina Avcısı', icon: '🐋', color: '#3fb950', dx: 195, dy: 82 },
+      { id: 2, name: 'SENTINEL-9', role: 'Tuzak, Likidite & Veto Kalkanı', icon: '🛡️', color: '#d29922', dx: 65, dy: 185 },
+      { id: 3, name: 'NEXUS-PRIME', role: '4 Ajan Konsey Başkanı', icon: '🧠', color: '#bc8cff', dx: 195, dy: 185 }
+    ];
+    let selMobAg = 0;
+    let mobMeeting = false;
+    let mobMeetTimer = null;
+    let mobBanner = `${D.son_seans || ''} • 4 AJAN KONSEYİ AKTİF`;
+    let mobFrame = 0;
+
+    function addRadio(who, txt) {
+      const box = document.getElementById('ofis-radio');
+      const t = new Date().toTimeString().split(' ')[0];
+      const div = document.createElement('div');
+      div.innerHTML = `<span style="color:#484f58;">${t}</span> <b style="color:var(--blue);">${who}:</b> ${txt}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function selectMobAgent(id, btn) {
+      selMobAg = id;
+      if (btn) {
+        document.querySelectorAll('.ag-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const ag = mobAgents[id];
+      let body = '';
+      if (id === 0) body = `${fmtInt(D.toplam_islem)} işlem tarandı • Dürüst T+1 Alpha İsabeti: <b>%${D.basari_orani}</b>`;
+      else if (id === 1) {
+        const b0 = (D.bofa_top5 || [])[0];
+        body = b0 ? `En yüksek BofA girişi: <b>${b0.h} (+${fmtInt(b0.lot)} lot)</b>` : 'BofA akışı izleniyor.';
+      } else if (id === 2) {
+        body = `<b>${D.veto_sayisi || 0}</b> sığ/tuzak tahta veto edildi • <b>${(D.dersler || []).length}</b> canlı koruma kuralı aktif.`;
+      } else {
+        const yStr = (D.yildizlar || []).slice(0, 3).map(y => `${y.h} (${y.skor}p)`).join(', ');
+        body = `Öne çıkan yıldızlar: <b>${yStr || '-'}</b> (${D.mutabakat_sayisi || 0} Tam Mutabakat)`;
+      }
+      document.getElementById('ofis-agent-card').innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="font-size:26px;">${ag.icon}</div>
+          <div>
+            <div style="font-weight:800;color:${ag.color};">${ag.name}</div>
+            <div style="font-size:11px;color:var(--muted);">${ag.role}</div>
+          </div>
+        </div>
+        <div style="font-size:12px;margin-top:8px;line-height:1.45;">${body}</div>
+      `;
+    }
+
+    function askOfficeCouncil() {
+      const kod = (document.getElementById('ofis-inp').value || '').trim().toUpperCase();
+      if (!kod) return;
+      const r = STOCK_MAP[kod];
+      if (!r) {
+        addRadio('SİSTEM', `⚠️ ${kod} son seans veritabanında bulunamadı.`);
+        return;
+      }
+      mobMeeting = true;
+      mobBanner = `KONSEY TOPLANTISI: ${kod} -> ${r.karar} (${r.skor}p)`;
+      if (mobMeetTimer) clearTimeout(mobMeetTimer);
+      mobMeetTimer = setTimeout(() => { mobMeeting = false; mobBanner = `${D.son_seans} • ${kod}: ${r.karar}`; }, 7000);
+
+      addRadio('KONSEY', `🔔 ${kod} (${r.kap.toFixed(2)} TL) için 4 Ajan toplantı masasında!`);
+      setTimeout(() => addRadio('QUANT-X', `${kod}: ${r.qo} (${r.qs}p) | RVol ${r.rvol}x | RSI ${r.rsi}`), 350);
+      setTimeout(() => addRadio('CYBER-BOFA', `${kod}: ${r.bo} (${r.bs}p) | BofA ${fmtSign(r.bofa)} lot`), 800);
+      setTimeout(() => addRadio('SENTINEL-9', `${kod}: ${r.sd} | ${r.sy}`), 1250);
+      setTimeout(() => addRadio('NEXUS-PRIME', `${kod} KARAR: ${r.karar} (${r.skor}p) | Stop ${r.stop} / Hedef ${r.hedef}`), 1700);
+    }
+
+    function drawMobileOffice() {
+      const c = document.getElementById('mobileOfficeCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      mobFrame++;
+      ctx.fillStyle = '#141a26';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Izgara Zemin
+      ctx.strokeStyle = '#1e2636';
+      for (let x = 0; x < c.width; x += 28) {
+        for (let y = 34; y < c.height; y += 28) ctx.strokeRect(x, y, 28, 28);
+      }
+
+      // Üst Duvar Ticker
+      ctx.fillStyle = '#090d13';
+      ctx.fillRect(8, 6, c.width - 16, 24);
+      ctx.strokeStyle = '#30363d';
+      ctx.strokeRect(8, 6, c.width - 16, 24);
+      ctx.fillStyle = mobMeeting ? '#d29922' : '#3fb950';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(mobBanner.slice(0, 48), 16, 22);
+
+      // Sağ Konferans Masası
+      ctx.fillStyle = '#2d3646';
+      ctx.fillRect(310, 68, 86, 165);
+      ctx.strokeStyle = '#4d5b70';
+      ctx.strokeRect(310, 68, 86, 165);
+      ctx.fillStyle = '#58a6ff';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('KONSEY', 353, 152);
+
+      const seats = [{ x: 300, y: 98 }, { x: 404, y: 98 }, { x: 300, y: 202 }, { x: 404, y: 202 }];
+      mobAgents.forEach((ag, i) => {
+        // Masa
+        ctx.fillStyle = '#353f50';
+        ctx.fillRect(ag.dx - 28, ag.dy - 14, 72, 40);
+        ctx.strokeStyle = i === selMobAg ? '#58a6ff' : '#48546b';
+        ctx.strokeRect(ag.dx - 28, ag.dy - 14, 72, 40);
+        ctx.fillStyle = ag.color;
+        ctx.fillRect(ag.dx - 8, ag.dy - 9, 26, 13);
+
+        const hx = ag.dx + 8, hy = ag.dy + 28;
+        const tx = mobMeeting ? seats[i].x : hx;
+        const ty = mobMeeting ? seats[i].y : hy;
+        ag.cx = (ag.cx ?? hx) + (tx - (ag.cx ?? hx)) * 0.09;
+        ag.cy = (ag.cy ?? hy) + (ty - (ag.cy ?? hy)) * 0.09;
+        const bob = Math.sin(mobFrame * 0.07 + i) * 1.6;
+
+        ctx.font = '18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ag.icon, ag.cx, ag.cy + bob);
+        ctx.fillStyle = i === selMobAg ? '#58a6ff' : '#c9d1d9';
+        ctx.font = 'bold 8.5px monospace';
+        ctx.fillText(ag.name, ag.cx, ag.cy + 14);
+      });
+      requestAnimationFrame(drawMobileOffice);
+    }
+
+    // 6. SEKME 5: PORTFÖYÜM & KARNE
+    function getSavedPortfolio() {
+      try {
+        const raw = localStorage.getItem('bist_ai_mobil_pf');
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      const base = (D.portfoy || []).map(p => ({
+        hisse: String(p.hisse || '').toUpperCase(),
+        maliyet: Number(p.maliyet || 0),
+        hedef: Number(p.hedef_fiyat || 0),
+        stop: Number(p.stop_fiyat || 0)
+      }));
+      if (!base.some(x => x.hisse === 'OZYSR') && STOCK_MAP['OZYSR']) {
+        const o = STOCK_MAP['OZYSR'];
+        base.push({ hisse: 'OZYSR', maliyet: o.kap, hedef: o.hedef, stop: o.stop });
+      }
+      return base;
+    }
+
+    function setSavedPortfolio(arr) {
+      try { localStorage.setItem('bist_ai_mobil_pf', JSON.stringify(arr)); } catch (_) {}
+    }
+
+    function quickAddPortfolio(kod) {
+      const r = STOCK_MAP[kod];
+      if (!r) return;
+      let pf = getSavedPortfolio().filter(x => x.hisse !== kod);
+      pf.unshift({ hisse: kod, maliyet: r.kap, hedef: r.hedef, stop: r.stop });
+      setSavedPortfolio(pf);
+      renderPortfolioAndKarne();
+      alert(`✅ ${kod} mobil portföy takibine eklendi!`);
+    }
+
+    function savePortfolioItem() {
+      const kod = (document.getElementById('pf-kod').value || '').trim().toUpperCase();
+      if (!kod) return;
+      const r = STOCK_MAP[kod];
+      const mal = Number(document.getElementById('pf-mal').value) || (r ? r.kap : 0);
+      const hed = Number(document.getElementById('pf-hed').value) || (r ? r.hedef : 0);
+      const stp = Number(document.getElementById('pf-stp').value) || (r ? r.stop : 0);
+      let pf = getSavedPortfolio().filter(x => x.hisse !== kod);
+      pf.unshift({ hisse: kod, maliyet: mal, hedef: hed, stop: stp });
+      setSavedPortfolio(pf);
+      document.getElementById('pf-kod').value = '';
+      renderPortfolioAndKarne();
+    }
+
+    function removePortfolioItem(kod) {
+      setSavedPortfolio(getSavedPortfolio().filter(x => x.hisse !== kod));
+      renderPortfolioAndKarne();
+    }
+
+    function renderPortfolioAndKarne() {
+      const pf = getSavedPortfolio();
+      document.getElementById('pf-list').innerHTML = pf.length ? pf.map(p => {
+        const r = STOCK_MAP[p.hisse];
+        const kap = r ? r.kap : p.maliyet;
+        const kz = p.maliyet > 0 ? ((kap - p.maliyet) / p.maliyet * 100) : 0;
+        const hed = r ? r.hedef : p.hedef;
+        const stp = r ? r.stop : p.stop;
+        return `<div class="stock-card">
+          <div class="sc-top">
+            <div class="sc-ticker">${p.hisse} <span class="sc-price">${kap.toFixed(2)} TL</span></div>
+            ${r ? decisionBadge(r.karar) : ''}
+          </div>
+          <div class="sc-levels">
+            💰 <b>Maliyetim:</b> ${p.maliyet.toFixed(2)} TL &nbsp;|&nbsp; <b>K/Z:</b> <span class="${kz >= 0 ? 'pos' : 'neg'}"><b>%${kz >= 0 ? '+' : ''}${kz.toFixed(1)}</b></span><br>
+            🛑 <b>ATR Stop:</b> ${stp.toFixed(2)} TL &nbsp;|&nbsp; 🎯 <b>ATR Hedef:</b> ${hed.toFixed(2)} TL<br>
+            ${r ? `🐋 <b>BofA:</b> ${fmtSign(r.bofa)} lot &nbsp;|&nbsp; 🛡️ <b>Sentinel:</b> ${r.sd}` : ''}
+          </div>
+          <div class="sc-actions">
+            <button class="btn btn-primary" onclick="jumpRontgen('${p.hisse}')">🔍 Röntgen</button>
+            <button class="btn" style="color:var(--red);" onclick="removePortfolioItem('${p.hisse}')">🗑️ Kaldır</button>
+          </div>
+        </div>`;
+      }).join('') : '<div class="stock-card">Henüz takip hissesi eklenmedi.</div>';
+
+      // Ablasyon Tablosu
+      const mods = D.degerlendirme || {};
+      const mKeys = Object.keys(mods);
+      if (mKeys.length) {
+        const rows = mKeys.map(k => {
+          const n = (mods[k] || {}).normal || {};
+          return `<tr>
+            <td><b>${k}</b></td>
+            <td>%${n.alpha_isabet_yuzde ?? '-'}</td>
+            <td class="${(n.ort_alpha || 0) >= 0 ? 'pos' : 'neg'}">%${(n.ort_alpha || 0) >= 0 ? '+' : ''}${n.ort_alpha ?? '-'}</td>
+            <td>%${n.kumulatif_net ?? '-'}</td>
+          </tr>`;
+        }).join('');
+        document.getElementById('karne-ablasyon').innerHTML = `
+          <table class="m-tbl">
+            <thead><tr><th>Model</th><th>Alpha %</th><th>Ort.Alpha</th><th>Küm.Net</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+      }
+
+      // Dersler
+      document.getElementById('karne-dersler').innerHTML = (D.dersler || []).map(l => `
+        <div class="stock-card">
+          <div class="sc-top"><span class="badge b-blue">${l.kural}</span><span style="font-size:10px;color:var(--muted);">Önem: ${l.onem}</span></div>
+          <div style="font-size:11.5px;margin-top:5px;">${l.teshis}</div>
+          <div style="font-size:11px;color:var(--blue);margin-top:4px;">👉 ${l.aksiyon}</div>
+        </div>
+      `).join('');
+
+      // Canlı Tahmin Defteri
+      const def = (D.canli_defter || []).slice(0, 20);
+      document.getElementById('karne-defter').innerHTML = def.length ? `
+        <table class="m-tbl">
+          <thead><tr><th>Tarih</th><th>Hisse</th><th>Skor</th><th>Alpha</th><th>Durum</th></tr></thead>
+          <tbody>${def.map(x => `<tr>
+            <td>${x.tarih.slice(5)}</td>
+            <td><b>${x.hisse}</b></td>
+            <td>${x.skor}</td>
+            <td class="${(x.alpha || 0) >= 0 ? 'pos' : 'neg'}">${x.alpha === null ? '-' : ('%' + (x.alpha >= 0 ? '+' : '') + x.alpha)}</td>
+            <td>${x.durum}</td>
+          </tr>`).join('')}</tbody>
+        </table>` : '<div style="font-size:11px;color:var(--muted);">Defter verisi bekleniyor.</div>';
+    }
+
+    // Başlangıç
+    initHeaderAndMacro();
+    renderYarin();
+    renderRadar();
+    const chipTickers = [...new Set(['ENERY', 'OZYSR', ...((D.yildizlar || []).map(y => y.h))])].slice(0, 6);
+    document.getElementById('rontgen-chips').innerHTML = chipTickers.map(k => `<button class="f-pill" onclick="openRontgen('${k}')">${k}</button>`).join('');
+    openRontgen(chipTickers[0] || 'ENERY');
+    selectMobAgent(0, document.querySelector('.ag-btn'));
+    addRadio('SİSTEM', `🏛️ 7/24 Mobil Karargah Hazır (${D.son_seans || '-'} verisi yüklü).`);
+    drawMobileOffice();
+    renderPortfolioAndKarne();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

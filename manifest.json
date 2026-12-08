@@ -1,0 +1,19 @@
+{
+  "name": "BIST AI 7/24 AKD & Sanal Ofis",
+  "short_name": "BIST AI",
+  "description": "7/24 Öz-Öğrenen BIST AKD Terminali, Yarın Yükseliş Adayları ve 4 Ajan Sanal Ofis",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e14",
+  "theme_color": "#0d1117",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
