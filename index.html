@@ -224,7 +224,7 @@
       margin-bottom: 10px;
     }
     #mobileOfficeCanvas { width: 100%; height: auto; display: block; image-rendering: pixelated; }
-    .agent-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .agent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .ag-btn {
       background: var(--card);
       border: 1px solid var(--border);
@@ -368,10 +368,10 @@
     <div id="rontgen-body"></div>
   </section>
 
-  <!-- SEKME 4: MOBİL 4-AJAN SANAL OFİS -->
+  <!-- SEKME 4: MOBİL 6-AJAN SANAL OFİS -->
   <section id="page-ofis" class="page">
     <div class="search-bar">
-      <input id="ofis-inp" class="inp" type="text" placeholder="4 Ajan Konseyine Sor (Örn: ENERY)" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter')askOfficeCouncil()" />
+      <input id="ofis-inp" class="inp" type="text" placeholder="6 Ajan Konseyine Sor (Örn: ENERY)" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter')askOfficeCouncil()" />
       <button class="btn btn-green" style="flex:0 0 auto; padding:0 14px;" onclick="askOfficeCouncil()">Konseyi Topla</button>
     </div>
 
@@ -383,7 +383,9 @@
       <button class="ag-btn active" onclick="selectMobAgent(0, this)">🤖 QUANT-X</button>
       <button class="ag-btn" onclick="selectMobAgent(1, this)">🐋 BOFA</button>
       <button class="ag-btn" onclick="selectMobAgent(2, this)">🛡️ SENTINEL</button>
-      <button class="ag-btn" onclick="selectMobAgent(3, this)">🧠 NEXUS</button>
+      <button class="ag-btn" onclick="selectMobAgent(3, this)">📡 KAP-INTEL</button>
+      <button class="ag-btn" onclick="selectMobAgent(4, this)">🌍 MACRO-TKS</button>
+      <button class="ag-btn" onclick="selectMobAgent(5, this)">🧠 NEXUS</button>
     </div>
 
     <div class="stock-card" id="ofis-agent-card"></div>
@@ -394,7 +396,10 @@
 
   <!-- SEKME 5: PORTFÖYÜM & ÖĞRENME KARNESİ -->
   <section id="page-portfoy" class="page">
-    <div class="sec-title">💼 Takip Ettiğim / Elimdeki Hisseler</div>
+    <div class="sec-title">🏦 100.000 TL Canlı Sanal Kasa</div>
+    <div class="stock-card" id="sanal-kasa-box"></div>
+
+    <div class="sec-title">💼 Elimdeki Hisseler &amp; Ne Zaman Satayım?</div>
     <div class="stock-card">
       <div style="display:grid; grid-template-columns:1.2fr 1fr 1fr 1fr; gap:6px; margin-bottom:8px;">
         <input id="pf-kod" class="inp" style="padding:7px 8px; font-size:12px; text-transform:uppercase;" placeholder="KOD" />
@@ -511,7 +516,16 @@
       }
       const rankMap = { 'TAM_MUTABAKAT_AL': 0, 'KURUMSAL_ONAY': 1, 'MOMENTUM_ONAY': 2, 'İZLEME_NÖTR': 3 };
       list.sort((a, b) => ((rankMap[a.karar] ?? 4) - (rankMap[b.karar] ?? 4)) || (b.skor - a.skor));
-      const top = list.slice(0, 12);
+      // Sektorel Yogunlasma Kalkani: Ayni sektorden en fazla 2 hisse
+      const secCounts = {};
+      const top = [];
+      for (const item of list) {
+        const sk = item.sek || 'DIGER';
+        if (sk !== 'DIGER' && sk !== '-' && (secCounts[sk] || 0) >= 2) continue;
+        secCounts[sk] = (secCounts[sk] || 0) + 1;
+        top.push(item);
+        if (top.length >= 12) break;
+      }
 
       if (!top.length) {
         document.getElementById('yarin-list').innerHTML = `<div class="stock-card">Bu filtrede aday bulunamadı; "Tüm Likit Adaylar" sekmesine dokunun.</div>`;
@@ -525,12 +539,12 @@
         const tp1 = (r.kap + (r.hedef - r.kap) * 0.5).toFixed(2);
         return `<div class="stock-card">
           <div class="sc-top">
-            <div class="sc-ticker">#${i + 1} ${r.h} <span class="sc-price ${r.gf >= 0 ? 'pos' : 'neg'}">${r.kap.toFixed(2)} TL (%${r.gf >= 0 ? '+' : ''}${r.gf.toFixed(2)})</span></div>
+            <div class="sc-ticker">#${i + 1} ${r.h} <small style="color:var(--blue);font-size:11px;">[${r.sek || '-'}]</small> <span class="sc-price ${r.gf >= 0 ? 'pos' : 'neg'}">${r.kap.toFixed(2)} TL (%${r.gf >= 0 ? '+' : ''}${r.gf.toFixed(2)})</span></div>
             ${decisionBadge(r.karar)}
           </div>
           <div class="sc-meta">
             <span>Skor: <b style="color:#fff;">${r.skor.toFixed(1)}/100</b></span>
-            <span>Kalıp: <b>${r.kalip}</b></span>
+            <span>💼 Kasa: <b>%${(r.kpay || 0).toFixed(1)}</b></span>
             <span>İlk 5: <b>%${r.top5.toFixed(1)}</b></span>
           </div>
           <div class="sc-levels">
@@ -643,8 +657,10 @@
             🤖 <b>QUANT-X:</b> ${decisionBadge(r.qo)} ${r.qy}<br>
             🐋 <b>CYBER-BOFA:</b> ${decisionBadge(r.bo)} ${r.by}<br>
             🛡️ <b>SENTINEL-9:</b> ${decisionBadge(r.sd)} ${r.sy}<br>
-            🧠 <b>NEXUS-PRIME (${r.skor.toFixed(1)}p):</b> <span style="color:var(--blue);">${r.ozet}</span><br>
-            🛑 <b>ATR Stop:</b> ${r.stop.toFixed(2)} TL (-%${r.spct}) &nbsp;|&nbsp; 🎯 <b>ATR Hedef:</b> ${r.hedef.toFixed(2)} TL (+%${r.hpct})
+            📡 <b>KAP-INTEL:</b> ${decisionBadge(r.ko || 'NÖTR')} ${r.ky || 'Resmi KAP akışı temiz'}<br>
+            🌍 <b>MACRO-TAKAS:</b> ${decisionBadge(r.mo || 'NÖTR')} ${r.my || '-'}<br>
+            🧠 <b>NEXUS-PRIME (${r.skor.toFixed(1)}p • ${r.sek || '-'}):</b> <span style="color:var(--blue);">${r.ozet}</span><br>
+            🛑 <b>ATR Stop:</b> ${r.stop.toFixed(2)} TL (-%${r.spct}) &nbsp;|&nbsp; 🎯 <b>ATR Hedef:</b> ${r.hedef.toFixed(2)} TL (+%${r.hpct}) &nbsp;|&nbsp; 💼 <b>Kasa:</b> %${(r.kpay || 0).toFixed(1)}
           </div>
           <button class="btn btn-green" style="width:100%;" onclick="quickAddPortfolio('${r.h}')">⭐ Portföy Takibime Ekle (${r.h})</button>
         </div>
@@ -663,17 +679,19 @@
       `;
     }
 
-    // 5. SEKME 4: MOBİL SANAL OFİS (4 AJAN PİKSEL CANVAS)
+    // 5. SEKME 4: MOBİL SANAL OFİS (6 AJAN PİKSEL CANVAS)
     const mobAgents = [
-      { id: 0, name: 'QUANT-X', role: 'Fiyat, Hacim & RSI Motoru', icon: '🤖', color: '#58a6ff', dx: 65, dy: 82 },
-      { id: 1, name: 'CYBER-BOFA', role: 'BofA & Kurumsal Balina Avcısı', icon: '🐋', color: '#3fb950', dx: 195, dy: 82 },
-      { id: 2, name: 'SENTINEL-9', role: 'Tuzak, Likidite & Veto Kalkanı', icon: '🛡️', color: '#d29922', dx: 65, dy: 185 },
-      { id: 3, name: 'NEXUS-PRIME', role: '4 Ajan Konsey Başkanı', icon: '🧠', color: '#bc8cff', dx: 195, dy: 185 }
+      { id: 0, name: 'QUANT-X', role: 'Fiyat, Hacim & RSI Motoru', icon: '🤖', color: '#58a6ff', dx: 62, dy: 58 },
+      { id: 1, name: 'CYBER-BOFA', role: 'BofA & Kurumsal Balina Avcısı', icon: '🐋', color: '#3fb950', dx: 190, dy: 58 },
+      { id: 2, name: 'SENTINEL-9', role: 'Tuzak, Likidite & Veto Kalkanı', icon: '🛡️', color: '#d29922', dx: 62, dy: 135 },
+      { id: 3, name: 'KAP-INTEL', role: 'Resmi KAP & VBTS Ceza Radarı', icon: '📡', color: '#f78166', dx: 190, dy: 135 },
+      { id: 4, name: 'MACRO-TKS', role: 'T+2 Kalıcı Takas & Sektör Akışı', icon: '🌍', color: '#39c5cf', dx: 62, dy: 212 },
+      { id: 5, name: 'NEXUS-PRIME', role: '6 Ajan Konsey Başkanı & Sanal Kasa', icon: '🧠', color: '#bc8cff', dx: 190, dy: 212 }
     ];
     let selMobAg = 0;
     let mobMeeting = false;
     let mobMeetTimer = null;
-    let mobBanner = `${D.son_seans || ''} • 4 AJAN KONSEYİ AKTİF`;
+    let mobBanner = `${D.son_seans || ''} • 6 AJAN KONSEYİ AKTİF`;
     let mobFrame = 0;
 
     function addRadio(who, txt) {
@@ -699,9 +717,14 @@
         body = b0 ? `En yüksek BofA girişi: <b>${b0.h} (+${fmtInt(b0.lot)} lot)</b>` : 'BofA akışı izleniyor.';
       } else if (id === 2) {
         body = `<b>${D.veto_sayisi || 0}</b> sığ/tuzak tahta veto edildi • <b>${(D.dersler || []).length}</b> canlı koruma kuralı aktif.`;
+      } else if (id === 3) {
+        body = `Resmi KAP: <b>${D.vbts_sayisi || 0}</b> VBTS/Brüt Takas vetosu • <b>${D.kap_pozitif_sayisi || 0}</b> pozitif iş/geri alım katalizörü.`;
+      } else if (id === 4) {
+        body = `3 günlük kalıcı T+2 takas saklama ve Sektörel Yoğunlaşma Kalkanı (<b>Max 2 hisse/sektör</b>) aktif.`;
       } else {
+        const sk = D.sanal_kasa || {};
         const yStr = (D.yildizlar || []).slice(0, 3).map(y => `${y.h} (${y.skor}p)`).join(', ');
-        body = `Öne çıkan yıldızlar: <b>${yStr || '-'}</b> (${D.mutabakat_sayisi || 0} Tam Mutabakat)`;
+        body = `100K Sanal Kasa: <b>${fmtInt(Math.round(sk.toplam_varlik || 100000))} TL (%${(sk.toplam_getiri_yuzde || 0) >= 0 ? '+' : ''}${Number(sk.toplam_getiri_yuzde || 0).toFixed(2)})</b> • Yıldızlar: <b>${yStr || '-'}</b>`;
       }
       document.getElementById('ofis-agent-card').innerHTML = `
         <div style="display:flex;align-items:center;gap:10px;">
@@ -724,15 +747,17 @@
         return;
       }
       mobMeeting = true;
-      mobBanner = `KONSEY TOPLANTISI: ${kod} -> ${r.karar} (${r.skor}p)`;
+      mobBanner = `6 AJAN TOPLANTISI: ${kod} -> ${r.karar} (${r.skor}p)`;
       if (mobMeetTimer) clearTimeout(mobMeetTimer);
-      mobMeetTimer = setTimeout(() => { mobMeeting = false; mobBanner = `${D.son_seans} • ${kod}: ${r.karar}`; }, 7000);
+      mobMeetTimer = setTimeout(() => { mobMeeting = false; mobBanner = `${D.son_seans} • ${kod}: ${r.karar}`; }, 8000);
 
-      addRadio('KONSEY', `🔔 ${kod} (${r.kap.toFixed(2)} TL) için 4 Ajan toplantı masasında!`);
-      setTimeout(() => addRadio('QUANT-X', `${kod}: ${r.qo} (${r.qs}p) | RVol ${r.rvol}x | RSI ${r.rsi}`), 350);
-      setTimeout(() => addRadio('CYBER-BOFA', `${kod}: ${r.bo} (${r.bs}p) | BofA ${fmtSign(r.bofa)} lot`), 800);
-      setTimeout(() => addRadio('SENTINEL-9', `${kod}: ${r.sd} | ${r.sy}`), 1250);
-      setTimeout(() => addRadio('NEXUS-PRIME', `${kod} KARAR: ${r.karar} (${r.skor}p) | Stop ${r.stop} / Hedef ${r.hedef}`), 1700);
+      addRadio('KONSEY', `🔔 ${kod} (${r.kap.toFixed(2)} TL • ${r.sek || '-'}) için 6 Ajan toplantı masasında!`);
+      setTimeout(() => addRadio('QUANT-X', `${kod}: ${r.qo} (${r.qs}p) | RVol ${r.rvol}x | RSI ${r.rsi}`), 300);
+      setTimeout(() => addRadio('CYBER-BOFA', `${kod}: ${r.bo} (${r.bs}p) | BofA ${fmtSign(r.bofa)} lot`), 700);
+      setTimeout(() => addRadio('SENTINEL-9', `${kod}: ${r.sd} | ${r.sy}`), 1100);
+      setTimeout(() => addRadio('KAP-INTEL', `${kod}: ${r.ko || 'NÖTR'} | ${r.ky || 'Resmi KAP temiz'}`), 1500);
+      setTimeout(() => addRadio('MACRO-TKS', `${kod}: ${r.mo || 'NÖTR'} | ${r.my || '-'}`), 1900);
+      setTimeout(() => addRadio('NEXUS-PRIME', `${kod} KARAR: ${r.karar} (${r.skor}p) | Stop ${r.stop} / Hedef ${r.hedef} | Kasa %${r.kpay || 0}`), 2300);
     }
 
     function drawMobileOffice() {
@@ -769,17 +794,21 @@
       ctx.textAlign = 'center';
       ctx.fillText('KONSEY', 353, 152);
 
-      const seats = [{ x: 300, y: 98 }, { x: 404, y: 98 }, { x: 300, y: 202 }, { x: 404, y: 202 }];
+      const seats = [
+        { x: 300, y: 86 }, { x: 404, y: 86 },
+        { x: 300, y: 150 }, { x: 404, y: 150 },
+        { x: 300, y: 214 }, { x: 404, y: 214 }
+      ];
       mobAgents.forEach((ag, i) => {
         // Masa
         ctx.fillStyle = '#353f50';
-        ctx.fillRect(ag.dx - 28, ag.dy - 14, 72, 40);
+        ctx.fillRect(ag.dx - 26, ag.dy - 12, 68, 32);
         ctx.strokeStyle = i === selMobAg ? '#58a6ff' : '#48546b';
-        ctx.strokeRect(ag.dx - 28, ag.dy - 14, 72, 40);
+        ctx.strokeRect(ag.dx - 26, ag.dy - 12, 68, 32);
         ctx.fillStyle = ag.color;
-        ctx.fillRect(ag.dx - 8, ag.dy - 9, 26, 13);
+        ctx.fillRect(ag.dx - 7, ag.dy - 8, 24, 11);
 
-        const hx = ag.dx + 8, hy = ag.dy + 28;
+        const hx = ag.dx + 8, hy = ag.dy + 22;
         const tx = mobMeeting ? seats[i].x : hx;
         const ty = mobMeeting ? seats[i].y : hy;
         ag.cx = (ag.cx ?? hx) + (tx - (ag.cx ?? hx)) * 0.09;
@@ -849,22 +878,54 @@
     }
 
     function renderPortfolioAndKarne() {
+      const sk = D.sanal_kasa || {};
+      const skVarlik = Number(sk.toplam_varlik || 100000);
+      const skGetiri = Number(sk.toplam_getiri_yuzde || 0);
+      const skNakit = Number(sk.nakit || 100000);
+      const skAcik = (sk.acik_pozisyonlar || []).length;
+      const skEmir = (sk.bekleyen_emirler || []).map(e => e.hisse).join(', ') || 'Yok';
+      const skBox = document.getElementById('sanal-kasa-box');
+      if (skBox) {
+        skBox.innerHTML = `
+          <div class="sc-top">
+            <div class="sc-ticker">💰 ${fmtInt(Math.round(skVarlik))} TL <span class="sc-price ${skGetiri >= 0 ? 'pos' : 'neg'}">(%${skGetiri >= 0 ? '+' : ''}${skGetiri.toFixed(2)})</span></div>
+            <span class="badge b-blue">${(sk.rejim_notu || 'AKTİF').split('(')[0].trim()}</span>
+          </div>
+          <div class="sc-levels">
+            💵 <b>Boştaki Nakit:</b> ${fmtInt(Math.round(skNakit))} TL &nbsp;|&nbsp; 📂 <b>Açık Pozisyon:</b> ${skAcik}<br>
+            ⏰ <b>Yarın Sabah Bekleyen Emirler (Max +%3.5 Gap):</b> ${skEmir}
+          </div>
+        `;
+      }
+
+      const cikisMap = {};
+      (D.portfoy_cikis || []).forEach(c => { cikisMap[String(c.hisse || '').toUpperCase()] = c; });
+
       const pf = getSavedPortfolio();
       document.getElementById('pf-list').innerHTML = pf.length ? pf.map(p => {
         const r = STOCK_MAP[p.hisse];
+        const c = cikisMap[p.hisse];
         const kap = r ? r.kap : p.maliyet;
         const kz = p.maliyet > 0 ? ((kap - p.maliyet) / p.maliyet * 100) : 0;
-        const hed = r ? r.hedef : p.hedef;
-        const stp = r ? r.stop : p.stop;
+        const hed = c ? c.aktif_hedef : (r ? r.hedef : p.hedef);
+        const stp = c ? c.iz_suren_stop : (kz >= 4.0 && p.maliyet > 0 ? Math.max(p.maliyet * 1.006, r ? r.stop : p.stop) : (r ? r.stop : p.stop));
+        let aksTxt = '🟢 POZİSYONU KORU (TUT)';
+        if (c && c.aksiyon) aksTxt = c.aksiyon;
+        else if (kap <= stp && kz < 0) aksTxt = '🚨 ACİL ÇIK (STOP KIRILDI)';
+        else if (r && (r.sd === 'VETO' || (r.bofa < 0 && r.smart <= 0 && r.ret > 0))) aksTxt = '🚨 KURUMSAL BOŞALTMA — SAT / KÂR AL';
+        else if (kz >= 10.0) aksTxt = '💰 HEDEF BÖLGESİ — %50 KÂR AL & İZ SÜR';
+        else if (kz >= 4.0) aksTxt = '🛡️ SIFIR RİSK KİLİDİ — STOPU YÜKSELT & TUT';
+
         return `<div class="stock-card">
           <div class="sc-top">
             <div class="sc-ticker">${p.hisse} <span class="sc-price">${kap.toFixed(2)} TL</span></div>
             ${r ? decisionBadge(r.karar) : ''}
           </div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--gold);margin:4px 0;">${aksTxt}</div>
           <div class="sc-levels">
             💰 <b>Maliyetim:</b> ${p.maliyet.toFixed(2)} TL &nbsp;|&nbsp; <b>K/Z:</b> <span class="${kz >= 0 ? 'pos' : 'neg'}"><b>%${kz >= 0 ? '+' : ''}${kz.toFixed(1)}</b></span><br>
-            🛑 <b>ATR Stop:</b> ${stp.toFixed(2)} TL &nbsp;|&nbsp; 🎯 <b>ATR Hedef:</b> ${hed.toFixed(2)} TL<br>
-            ${r ? `🐋 <b>BofA:</b> ${fmtSign(r.bofa)} lot &nbsp;|&nbsp; 🛡️ <b>Sentinel:</b> ${r.sd}` : ''}
+            🛑 <b>İz Süren Stop:</b> ${Number(stp).toFixed(2)} TL &nbsp;|&nbsp; 🎯 <b>Hedef:</b> ${Number(hed).toFixed(2)} TL<br>
+            ${r ? `🐋 <b>BofA:</b> ${fmtSign(r.bofa)} lot &nbsp;|&nbsp; 📡 <b>KAP:</b> ${r.ko || 'NÖTR'} &nbsp;|&nbsp; 🛡️ <b>Sentinel:</b> ${r.sd}` : ''}
           </div>
           <div class="sc-actions">
             <button class="btn btn-primary" onclick="jumpRontgen('${p.hisse}')">🔍 Röntgen</button>
