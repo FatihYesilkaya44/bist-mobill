@@ -533,10 +533,10 @@
     <div id="rontgen-body"></div>
   </section>
 
-  <!-- SEKME 4: MOBİL 6-AJAN SANAL OFİS -->
+  <!-- SEKME 4: MOBİL 7-AJAN SANAL OFİS & BAŞ STRATEJİST -->
   <section id="page-ofis" class="page">
     <div class="search-bar">
-      <input id="ofis-inp" class="inp" type="text" placeholder="6 Ajan Konseyine Sor (Örn: ENERY)" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter')askOfficeCouncil()" />
+      <input id="ofis-inp" class="inp" type="text" placeholder="7 Ajan Konseyine Sor (Örn: ENERY)" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter')askOfficeCouncil()" />
       <button class="btn btn-green" style="flex:0 0 auto; padding:0 14px;" onclick="askOfficeCouncil()">Konseyi Topla</button>
     </div>
 
@@ -551,12 +551,19 @@
       <button class="ag-btn" onclick="selectMobAgent(3, this)">📡 KAP-INTEL</button>
       <button class="ag-btn" onclick="selectMobAgent(4, this)">🌍 MACRO-TKS</button>
       <button class="ag-btn" onclick="selectMobAgent(5, this)">🧠 NEXUS</button>
+      <button class="ag-btn" style="grid-column: span 3; border-color: #f0883e; color: #ffa657;" onclick="selectMobAgent(6, this)">🧙‍♂️ 7. KOLTUK: ORACLE-LLM BAŞ STRATEJİST (GEMINI / DEEPSEEK)</button>
     </div>
 
     <div class="stock-card" id="ofis-agent-card"></div>
 
     <div class="sec-title">📻 Ofis İçi Canlı Telsiz Akışı</div>
     <div class="radio-box" id="ofis-radio"></div>
+
+    <div class="sec-title">🧙‍♂️ 7. Koltuk: Üst Konsey Brifingi (İlk 5 Long Sentezi)</div>
+    <div id="ofis-stratejist-box"></div>
+
+    <div class="sec-title">📉 Yasal BIST-50 / VİOP Short &amp; Hedge Radarı</div>
+    <div id="ofis-short-box"></div>
   </section>
 
   <!-- SEKME 5: PORTFÖYÜM & ÖĞRENME KARNESİ -->
@@ -1237,20 +1244,73 @@
       }
     }
 
-    // 5. SEKME 4: MOBİL SANAL OFİS (6 AJAN PİKSEL CANVAS)
+    // 5. SEKME 4: MOBİL SANAL OFİS (7 AJAN PİKSEL CANVAS + BAŞ STRATEJİST)
     const mobAgents = [
-      { id: 0, name: 'QUANT-X', role: 'Fiyat, Hacim & RSI Motoru', icon: '🤖', color: '#58a6ff', dx: 62, dy: 58 },
-      { id: 1, name: 'CYBER-BOFA', role: 'BofA & Kurumsal Balina Avcısı', icon: '🐋', color: '#3fb950', dx: 190, dy: 58 },
-      { id: 2, name: 'SENTINEL-9', role: 'Tuzak, Likidite & Veto Kalkanı', icon: '🛡️', color: '#d29922', dx: 62, dy: 135 },
-      { id: 3, name: 'KAP-INTEL', role: 'Resmi KAP & VBTS Ceza Radarı', icon: '📡', color: '#f78166', dx: 190, dy: 135 },
-      { id: 4, name: 'MACRO-TKS', role: 'T+2 Kalıcı Takas & Sektör Akışı', icon: '🌍', color: '#39c5cf', dx: 62, dy: 212 },
-      { id: 5, name: 'NEXUS-PRIME', role: '6 Ajan Konsey Başkanı & Sanal Kasa', icon: '🧠', color: '#bc8cff', dx: 190, dy: 212 }
+      { id: 0, name: 'QUANT-X', role: 'Fiyat, Hacim & RSI Motoru', icon: '🤖', color: '#58a6ff', dx: 52, dy: 58 },
+      { id: 1, name: 'CYBER-BOFA', role: 'BofA & Kurumsal Balina Avcısı', icon: '🐋', color: '#3fb950', dx: 162, dy: 58 },
+      { id: 2, name: 'SENTINEL-9', role: 'Tuzak, Likidite & Veto Kalkanı', icon: '🛡️', color: '#d29922', dx: 52, dy: 135 },
+      { id: 3, name: 'KAP-INTEL', role: 'Resmi KAP & VBTS Ceza Radarı', icon: '📡', color: '#f78166', dx: 162, dy: 135 },
+      { id: 4, name: 'MACRO-TKS', role: 'T+2 Kalıcı Takas & Sektör Akışı', icon: '🌍', color: '#39c5cf', dx: 52, dy: 212 },
+      { id: 5, name: 'NEXUS-PRIME', role: 'Konsey Başkanı & Sanal Kasa', icon: '🧠', color: '#bc8cff', dx: 162, dy: 212 },
+      { id: 6, name: 'ORACLE-LLM', role: '7. Koltuk Baş Stratejist & Short Radarı', icon: '🧙‍♂️', color: '#ffa657', dx: 252, dy: 135 }
     ];
     let selMobAg = 0;
     let mobMeeting = false;
     let mobMeetTimer = null;
-    let mobBanner = `${D.son_seans || ''} • 6 AJAN KONSEYİ AKTİF`;
+    let mobBanner = `${D.son_seans || ''} • 7 AJAN ÜST KONSEYİ AKTİF`;
     let mobFrame = 0;
+
+    function renderBasStratejistAndShort() {
+      const bs = D.bas_stratejist || {};
+      const stBox = document.getElementById('ofis-stratejist-box');
+      const shBox = document.getElementById('ofis-short-box');
+      if (!stBox || !shBox) return;
+
+      if (!bs.long_yorumlar || !bs.long_yorumlar.length) {
+        stBox.innerHTML = `<div class="stock-card" style="font-size:11.5px;color:var(--muted);">Baş Stratejist raporu bekleniyor.</div>`;
+        shBox.innerHTML = '';
+        return;
+      }
+
+      const headerCard = `<div class="info-banner" style="border-left-color:#ffa657;">
+        <b>🧠 Aktif Motor:</b> <span style="color:#ffa657;">${bs.motor || 'ORACLE'}</span><br>
+        ${bs.piyasa_stratejisi || ''}
+      </div>`;
+
+      const longCards = (bs.long_yorumlar || []).map((item, i) => `
+        <div class="stock-card">
+          <div class="sc-top">
+            <div class="sc-ticker">#${i + 1} ${item.hisse} <small style="color:var(--blue);font-size:11px;">[${item.sektor || '-'}]</small></div>
+            <span class="badge b-ok">Güven %${item.guven_puani || '-'}</span>
+          </div>
+          <div style="font-size:11px;font-weight:700;color:#ffa657;margin-bottom:4px;">${item.karar_etiketi || ''}</div>
+          <div class="sc-levels" style="line-height:1.5;">
+            📦 <b>Takas &amp; KAP:</b> ${item.takas_ve_kap_sentezi || ''}<br>
+            🎯 <b>Plan:</b> <span style="color:var(--blue);">${item.giris_ve_risk_plani || ''}</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" onclick="jumpRontgen('${item.hisse}')">🔍 ${item.hisse} Takas Pastası &amp; Çizgisi</button>
+        </div>
+      `).join('');
+      stBox.innerHTML = headerCard + longCards;
+
+      const rejimActive = Boolean(bs.short_rejim_aktif);
+      const rejimBanner = `<div class="info-banner" style="border-left-color:${rejimActive ? 'var(--red)' : 'var(--amber)'};">
+        ${bs.short_rejim_mesaji || ''}<br>
+        <span style="font-size:10.5px;color:var(--muted);">📊 41 Seans Ampirik Kanıt: Ayı günlerinde (&lt;-%0.5) BIST-50 kurumsal boşaltma Short isabeti <b>%57.9 (+%0.50 net/işlem, 0 Tavan Squeeze)</b>; normal/boğa günlerinde ise Short zarar yazar.</span>
+      </div>`;
+
+      const shortCards = (bs.bist50_short_adaylari || []).map(s => `
+        <div class="stock-card" style="border-left:3px solid var(--red);">
+          <div class="sc-top">
+            <div class="sc-ticker">📉 ${s.hisse} <small style="color:var(--muted);font-size:11px;">[${s.sektor || 'BIST-50'}]</small></div>
+            <span class="badge ${rejimActive ? 'b-bad' : 'b-warn'}">${rejimActive ? 'VİOP SHORT ADAYI' : 'LONG UZAK DUR'}</span>
+          </div>
+          <div style="font-size:11px;font-weight:700;color:${rejimActive ? 'var(--red)' : 'var(--amber)'};margin-bottom:4px;">${s.aksiyon || ''}</div>
+          <div style="font-size:11.5px;color:#c9d1d9;line-height:1.45;">${s.gerekce || ''}</div>
+        </div>
+      `).join('');
+      shBox.innerHTML = rejimBanner + shortCards;
+    }
 
     function addRadio(who, txt) {
       const box = document.getElementById('ofis-radio');
@@ -1279,10 +1339,13 @@
         body = `Resmi KAP: <b>${D.vbts_sayisi || 0}</b> VBTS/Brüt Takas vetosu • <b>${D.kap_pozitif_sayisi || 0}</b> pozitif iş/geri alım katalizörü.`;
       } else if (id === 4) {
         body = `3 günlük kalıcı T+2 takas saklama ve Sektörel Yoğunlaşma Kalkanı (<b>Max 2 hisse/sektör</b>) aktif.`;
-      } else {
+      } else if (id === 5) {
         const sk = D.sanal_kasa || {};
         const yStr = (D.yildizlar || []).slice(0, 3).map(y => `${y.h} (${y.skor}p)`).join(', ');
         body = `100K Sanal Kasa: <b>${fmtInt(Math.round(sk.toplam_varlik || 100000))} TL (%${(sk.toplam_getiri_yuzde || 0) >= 0 ? '+' : ''}${Number(sk.toplam_getiri_yuzde || 0).toFixed(2)})</b> • Yıldızlar: <b>${yStr || '-'}</b>`;
+      } else {
+        const bs = D.bas_stratejist || {};
+        body = `Motor: <b>${bs.motor || 'ORACLE'}</b> • ${bs.piyasa_stratejisi || 'Finale kalan ilk 5 Long ve 3 BIST-50 Short/Hedge adayını sentezler.'}`;
       }
       document.getElementById('ofis-agent-card').innerHTML = `
         <div style="display:flex;align-items:center;gap:10px;">
@@ -1316,6 +1379,7 @@
       setTimeout(() => addRadio('KAP-INTEL', `${kod}: ${r.ko || 'NÖTR'} | ${r.ky || 'Resmi KAP temiz'}`), 1500);
       setTimeout(() => addRadio('MACRO-TKS', `${kod}: ${r.mo || 'NÖTR'} | ${r.my || '-'}`), 1900);
       setTimeout(() => addRadio('NEXUS-PRIME', `${kod} KARAR: ${r.karar} (${r.skor}p) | Stop ${r.stop} / Hedef ${r.hedef} | Kasa %${r.kpay || 0}`), 2300);
+      setTimeout(() => addRadio('ORACLE-LLM', `${kod}: Maliyet farkı %${r.cdiff >= 0 ? '+' : ''}${r.cdiff} | İlk5 sıkışma %${r.top5} | ${r.sd === 'VETO' ? 'Uzak durulmalı.' : 'Sabah +%' + (3.5) + ' gap üstü kovalanmamalı.'}`), 2700);
     }
 
     function drawMobileOffice() {
@@ -1355,14 +1419,15 @@
       const seats = [
         { x: 300, y: 86 }, { x: 404, y: 86 },
         { x: 300, y: 150 }, { x: 404, y: 150 },
-        { x: 300, y: 214 }, { x: 404, y: 214 }
+        { x: 300, y: 214 }, { x: 404, y: 214 },
+        { x: 353, y: 58 }
       ];
       mobAgents.forEach((ag, i) => {
         // Masa
         ctx.fillStyle = '#353f50';
-        ctx.fillRect(ag.dx - 26, ag.dy - 12, 68, 32);
+        ctx.fillRect(ag.dx - 24, ag.dy - 12, 60, 32);
         ctx.strokeStyle = i === selMobAg ? '#58a6ff' : '#48546b';
-        ctx.strokeRect(ag.dx - 26, ag.dy - 12, 68, 32);
+        ctx.strokeRect(ag.dx - 24, ag.dy - 12, 60, 32);
         ctx.fillStyle = ag.color;
         ctx.fillRect(ag.dx - 7, ag.dy - 8, 24, 11);
 
@@ -1581,7 +1646,7 @@
       D = decryptedData || { hisseler: [], takas: {}, makro: {}, dersler: [], portfoy: [] };
       Object.keys(STOCK_MAP).forEach(k => delete STOCK_MAP[k]);
       (D.hisseler || []).forEach(x => { STOCK_MAP[x.h] = x; });
-      mobBanner = `${D.son_seans || ''} • 6 AJAN KONSEYİ AKTİF`;
+      mobBanner = `${D.son_seans || ''} • 7 AJAN ÜST KONSEYİ AKTİF`;
 
       document.body.classList.remove('locked');
       initHeaderAndMacro();
@@ -1591,6 +1656,7 @@
       document.getElementById('rontgen-chips').innerHTML = chipTickers.map(k => `<button class="f-pill" onclick="openRontgen('${k}')">${k}</button>`).join('');
       openRontgen(chipTickers[0] || 'ENERY');
       selectMobAgent(0, document.querySelector('.ag-btn'));
+      renderBasStratejistAndShort();
       document.getElementById('ofis-radio').innerHTML = '';
       addRadio('SİSTEM', `🔒 AES-256 Kilit Açıldı • Karargah Hazır (${D.son_seans || '-'} verisi yüklü).`);
       if (!officeLoopStarted) {
