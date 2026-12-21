@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bist-ai-mobil-v6';
+const CACHE_NAME = 'bist-ai-mobil-v8';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './mobil_veri.js'];
 
 self.addEventListener('install', (e) => {

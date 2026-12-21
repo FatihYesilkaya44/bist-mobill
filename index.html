@@ -10,202 +10,341 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>🏛️ BIST AI 7/24 Mobil Terminal & Sanal Ofis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <title>BIST AI HQ — Kurumsal Fon &amp; 7-Ajan Terminali</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --card: #161b22;
-      --card2: #0d1117;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --blue: #58a6ff;
-      --blue-bg: #1f6feb;
-      --green: #3fb950;
-      --green-bg: #238636;
-      --red: #f85149;
-      --red-bg: #da3633;
-      --amber: #d29922;
-      --purple: #bc8cff;
+      --bg: #050811;
+      --bg-mesh: radial-gradient(120% 60% at 15% -10%, rgba(37, 99, 235, 0.22) 0%, transparent 55%),
+                 radial-gradient(100% 55% at 88% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 50%),
+                 #050811;
+      --card: rgba(15, 22, 36, 0.78);
+      --card-solid: #0f1624;
+      --card2: rgba(9, 13, 22, 0.88);
+      --border: rgba(148, 163, 184, 0.13);
+      --border-hi: rgba(56, 189, 248, 0.35);
+      --text: #f1f5f9;
+      --muted: #8b9bb4;
+      --blue: #38bdf8;
+      --blue-bg: #0284c7;
+      --indigo: #6366f1;
+      --green: #10b981;
+      --green-bg: #059669;
+      --red: #f43f5e;
+      --red-bg: #e11d48;
+      --amber: #f59e0b;
+      --gold: #fbbf24;
+      --purple: #a855f7;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      background: var(--bg);
+      background: var(--bg-mesh);
+      background-attachment: fixed;
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
       min-height: 100vh;
       overflow-x: hidden;
+      letter-spacing: -0.01em;
     }
-    /* Üst Başlık */
+    .mono { font-family: "JetBrains Mono", monospace; }
+
+    /* Üst Cam Başlık */
     .app-header {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(13, 17, 23, 0.94);
-      backdrop-filter: blur(10px);
+      background: rgba(5, 8, 17, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .app-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
-    .app-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .brand-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
+      font-size: 16px;
+    }
+    .app-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ffffff 0%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
+    .app-sub { font-size: 10.5px; color: var(--muted); margin-top: 1px; font-weight: 500; }
     .live-pill {
-      background: rgba(35, 134, 54, 0.2);
-      border: 1px solid var(--green-bg);
-      color: var(--green);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      color: #34d399;
       font-size: 10px;
-      font-weight: 700;
-      padding: 4px 8px;
+      font-weight: 800;
+      padding: 5px 10px;
       border-radius: 999px;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
     }
-    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 1.6s infinite; }
-    @keyframes blink { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; animation: blink 1.6s infinite; }
+    @keyframes blink { 0%,100% { opacity: 0.45; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.12); } }
 
-    /* Makro Kayar Şerit */
+    /* Küresel Makro & VİOP Margin Call Kayar Şeridi */
     .macro-strip {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 10px 14px;
-      background: var(--card2);
-      border-bottom: 1px solid #21262d;
+      padding: 10px 16px;
+      background: rgba(9, 13, 22, 0.65);
+      border-bottom: 1px solid var(--border);
       scrollbar-width: none;
     }
     .macro-strip::-webkit-scrollbar { display: none; }
     .macro-chip {
       flex: 0 0 auto;
-      background: var(--card);
+      background: linear-gradient(160deg, rgba(22, 31, 50, 0.85), rgba(12, 18, 30, 0.92));
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      min-width: 112px;
+      border-radius: 12px;
+      padding: 7px 12px;
+      min-width: 116px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
     }
-    .macro-chip .m-lbl { font-size: 10px; color: var(--muted); }
-    .macro-chip .m-val { font-size: 13px; font-weight: 700; margin-top: 2px; }
-    .macro-chip .m-chg { font-size: 10px; font-weight: 700; }
-    .pos { color: var(--green); }
-    .neg { color: var(--red); }
+    .macro-chip .m-lbl { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .macro-chip .m-val { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700; margin-top: 2px; color: #fff; }
+    .macro-chip .m-chg { font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; margin-top: 1px; }
+    .pos { color: #34d399; }
+    .neg { color: #fb7185; }
 
     /* Sayfa Kapsayıcı */
-    .page { display: none; padding: 12px 14px; max-width: 720px; margin: 0 auto; }
+    .page { display: none; padding: 14px 16px; max-width: 740px; margin: 0 auto; animation: fadeUp 0.22s ease-out; }
     .page.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* KPI 2x2 Grid */
-    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    /* KPI Bento 2x2 Grid */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .kpi-box {
-      background: var(--card);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(20, 29, 47, 0.88), rgba(11, 16, 28, 0.94));
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
     }
-    .kpi-box .k-lbl { font-size: 11px; color: var(--muted); }
-    .kpi-box .k-val { font-size: 18px; font-weight: 800; margin-top: 3px; }
-    .kpi-box .k-sub { font-size: 10px; color: var(--green); margin-top: 2px; }
+    .kpi-box::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--indigo), transparent);
+      opacity: 0.7;
+    }
+    .kpi-box .k-lbl { font-size: 10.8px; color: var(--muted); font-weight: 600; }
+    .kpi-box .k-val { font-family: "JetBrains Mono", monospace; font-size: 19px; font-weight: 800; margin-top: 4px; color: #fff; letter-spacing: -0.03em; }
+    .kpi-box .k-sub { font-size: 10px; color: #34d399; margin-top: 3px; font-weight: 600; }
 
     /* Bilgi Kutusu */
     .info-banner {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--green-bg);
-      border-radius: 8px;
-      padding: 9px 11px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.09), rgba(15, 22, 36, 0.86));
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-left: 4px solid var(--green);
+      border-radius: 14px;
+      padding: 11px 13px;
       font-size: 11.5px;
-      line-height: 1.45;
-      color: #c9d1d9;
-      margin-bottom: 12px;
+      line-height: 1.5;
+      color: #dbeafe;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
     }
 
-    /* Filtre Hapları */
-    .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    /* Segmented Filtre Hapları */
+    .pill-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
     .pill-row::-webkit-scrollbar { display: none; }
     .f-pill {
       flex: 0 0 auto;
-      background: var(--card);
+      background: rgba(15, 22, 36, 0.85);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 7px 12px;
+      padding: 8px 14px;
       border-radius: 999px;
+      font-family: inherit;
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      transition: all 0.18s ease;
     }
-    .f-pill.active { background: var(--blue-bg); border-color: var(--blue); color: #fff; }
+    .f-pill.active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: rgba(125, 211, 252, 0.6);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+    }
 
-    /* Hisse Kartları */
+    /* Premium Hisse Kartları */
     .stock-card {
       background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.18s ease, transform 0.15s ease;
     }
-    .sc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .sc-ticker { font-size: 16px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; }
-    .sc-price { font-size: 14px; font-weight: 700; }
+    .stock-card:active { transform: scale(0.994); }
+    .sc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .sc-ticker-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .score-ring {
+      width: 40px; height: 40px; flex: 0 0 40px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.25), rgba(15, 23, 42, 0.95));
+      border: 1.5px solid rgba(56, 189, 248, 0.5);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: "JetBrains Mono", monospace;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.15);
+    }
+    .score-ring.ring-ok { border-color: rgba(16, 185, 129, 0.7); background: radial-gradient(circle at 30% 25%, rgba(16, 185, 129, 0.26), rgba(15, 23, 42, 0.95)); }
+    .score-ring.ring-bad { border-color: rgba(244, 63, 94, 0.7); background: radial-gradient(circle at 30% 25%, rgba(244, 63, 94, 0.24), rgba(15, 23, 42, 0.95)); }
+    .score-ring .sr-num { font-size: 13px; font-weight: 800; color: #fff; line-height: 1; }
+    .score-ring .sr-lbl { font-size: 7.5px; color: var(--muted); font-weight: 700; margin-top: 2px; letter-spacing: 0.04em; }
+
+    .sc-ticker { font-size: 16.5px; font-weight: 800; color: #fff; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; letter-spacing: -0.02em; }
+    .sc-sector-tag {
+      font-size: 10px; font-weight: 700; color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 2px 7px; border-radius: 6px;
+    }
+    .sc-price { font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 700; }
+
     .badge {
-      display: inline-block;
-      padding: 3px 7px;
-      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 9.8px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .b-ok { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+    .b-blue { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.5); color: #7dd3fc; }
+    .b-purple { background: rgba(168, 85, 247, 0.2); border: 1px solid rgba(168, 85, 247, 0.5); color: #d8b4fe; }
+    .b-warn { background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .b-bad { background: rgba(244, 63, 94, 0.18); border: 1px solid rgba(244, 63, 94, 0.5); color: #fda4af; }
+
+    /* Görsel Stop - Giriş - Hedef Rayı & Metrik Kutuları */
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 10px 0 8px 0;
+    }
+    .lvl-cell {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 9px;
+    }
+    .lvl-cell .lc-lbl { font-size: 9.5px; color: var(--muted); font-weight: 600; }
+    .lvl-cell .lc-val { font-family: "JetBrains Mono", monospace; font-size: 12.2px; font-weight: 800; margin-top: 2px; color: #fff; }
+    .rr-bar-track {
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(244,63,94,0.65) 0%, rgba(245,158,11,0.7) 35%, rgba(16,185,129,0.85) 100%);
+      margin: 6px 0 9px 0;
+      position: relative;
+    }
+    .alpha-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+    .a-tag {
       font-size: 10px;
       font-weight: 700;
-      color: #fff;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
     }
-    .b-ok { background: var(--green-bg); }
-    .b-blue { background: var(--blue-bg); }
-    .b-purple { background: #6e40c9; }
-    .b-warn { background: #9e6a03; }
-    .b-bad { background: var(--red-bg); }
+    .a-tag.hi-green { background: rgba(16, 185, 129, 0.13); border-color: rgba(16, 185, 129, 0.38); color: #6ee7b7; }
+    .a-tag.hi-blue { background: rgba(56, 189, 248, 0.13); border-color: rgba(56, 189, 248, 0.38); color: #7dd3fc; }
+    .a-tag.hi-warn { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #fde68a; }
 
     .sc-levels {
       background: var(--card2);
-      border: 1px solid #21262d;
-      border-radius: 8px;
-      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
       font-size: 11.5px;
-      line-height: 1.6;
-      margin: 7px 0;
+      line-height: 1.65;
+      margin: 8px 0;
     }
     .sc-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--muted); }
-    .sc-actions { display: flex; gap: 8px; margin-top: 9px; }
+    .sc-actions { display: flex; gap: 8px; margin-top: 10px; }
     .btn {
       flex: 1;
-      background: #21262d;
+      background: rgba(30, 41, 59, 0.75);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 600;
+      padding: 9.5px 12px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 11.8px;
+      font-weight: 700;
       cursor: pointer;
       text-align: center;
+      transition: all 0.16s ease;
     }
-    .btn-primary { background: var(--blue-bg); border-color: var(--blue); color: #fff; }
-    .btn-green { background: var(--green-bg); border-color: var(--green); color: #fff; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: rgba(125, 211, 252, 0.45);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: rgba(110, 231, 183, 0.45);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+    }
 
     /* Arama Kutusu */
     .search-bar {
       display: flex;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .inp {
       flex: 1;
-      background: var(--card2);
-      border: 1px solid var(--border);
+      background: rgba(9, 13, 22, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
       color: #fff;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-family: inherit;
       font-size: 13px;
+      font-weight: 600;
       outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
     }
-    .inp:focus { border-color: var(--blue); }
+    .inp:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
 
     /* Röntgen Pasta & Gün Gün Kümülatif Çizgi Şemaları */
     .chart-sub { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
@@ -319,40 +458,54 @@
       gap: 5px;
     }
 
-    /* Alt Navigasyon Çubuğu */
+    /* Yüzen Cam (Floating Dock) Alt Navigasyon Çubuğu */
     .bottom-nav {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 520px;
       z-index: 50;
-      background: rgba(13, 17, 23, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
+      background: rgba(11, 17, 29, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 22px;
       display: flex;
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding: 5px 6px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
     .nav-item {
       flex: 1;
       border: none;
       background: none;
       color: var(--muted);
-      padding: 8px 2px 7px 2px;
+      padding: 7px 2px;
+      border-radius: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      font-size: 10px;
-      font-weight: 600;
+      font-family: inherit;
+      font-size: 9.8px;
+      font-weight: 700;
       cursor: pointer;
+      transition: all 0.18s ease;
     }
-    .nav-item .ni { font-size: 18px; line-height: 1; }
-    .nav-item.active { color: var(--blue); }
+    .nav-item .ni { width: 19px; height: 19px; display: flex; align-items: center; justify-content: center; }
+    .nav-item .ni svg { width: 18px; height: 18px; stroke-width: 2.1; }
+    .nav-item.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.32), rgba(79, 70, 229, 0.32));
+      box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.35);
+    }
+    .nav-item.active .ni svg { stroke: #38bdf8; filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.5)); }
 
-    .sec-title { font-size: 13px; font-weight: 700; color: var(--text); margin: 12px 0 8px 0; display: flex; align-items: center; gap: 6px; }
+    .sec-title { font-size: 13.5px; font-weight: 800; color: #f8fafc; margin: 14px 0 9px 0; display: flex; align-items: center; gap: 7px; letter-spacing: -0.01em; }
     table.m-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
-    table.m-tbl th, table.m-tbl td { padding: 7px 6px; border-bottom: 1px solid #21262d; text-align: left; }
-    table.m-tbl th { color: var(--muted); font-weight: 600; background: var(--card2); }
+    table.m-tbl th, table.m-tbl td { padding: 8px 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.1); text-align: left; }
+    table.m-tbl th { color: var(--muted); font-weight: 700; background: rgba(9, 13, 22, 0.7); font-size: 10.2px; text-transform: uppercase; letter-spacing: 0.03em; }
 
     /* AES-256 Kilit Ekranı */
     body.locked { overflow: hidden; padding-bottom: 0; }
@@ -454,9 +607,12 @@
 
   <!-- ÜST BAŞLIK -->
   <header class="app-header">
-    <div>
-      <div class="app-title">🏛️ BIST AI 7/24 Mobil</div>
-      <div class="app-sub" id="hdr-sub">Veri yükleniyor...</div>
+    <div class="brand-row">
+      <div class="brand-emblem">🏛️</div>
+      <div>
+        <div class="app-title">BIST AI HQ • PRO</div>
+        <div class="app-sub" id="hdr-sub">Kurumsal İstihbarat Yükleniyor...</div>
+      </div>
     </div>
     <div class="hdr-right">
       <div class="live-pill">
@@ -610,14 +766,32 @@
     <div id="kurumlar-body"></div>
   </section>
 
-  <!-- ALT NAVİGASYON BAR -->
+  <!-- YÜZEN CAM ALT NAVİGASYON DOCK -->
   <nav class="bottom-nav">
-    <button class="nav-item active" onclick="switchTab('yarin', this)"><span class="ni">🚀</span><span>Yarın</span></button>
-    <button class="nav-item" onclick="switchTab('radar', this)"><span class="ni">📊</span><span>Radar</span></button>
-    <button class="nav-item" onclick="switchTab('rontgen', this)"><span class="ni">🔍</span><span>Röntgen</span></button>
-    <button class="nav-item" onclick="switchTab('kurumlar', this)"><span class="ni">🏦</span><span>Kurumlar</span></button>
-    <button class="nav-item" onclick="switchTab('ofis', this)"><span class="ni">🏢</span><span>Ofis</span></button>
-    <button class="nav-item" onclick="switchTab('portfoy', this)"><span class="ni">💼</span><span>Portföy</span></button>
+    <button class="nav-item active" onclick="switchTab('yarin', this)">
+      <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span>Yarın</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('radar', this)">
+      <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><line x1="12" y1="3" x2="12" y2="12"/></svg></span>
+      <span>Radar</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('rontgen', this)">
+      <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke-linecap="round"/></svg></span>
+      <span>Röntgen</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('kurumlar', this)">
+      <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h6M9 14h6"/></svg></span>
+      <span>Kurumlar</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('ofis', this)">
+      <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 9h6M9 13h4"/></svg></span>
+      <span>7-Ajan</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('portfoy', this)">
+      <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5z"/><circle cx="16" cy="12" r="1.5"/></svg></span>
+      <span>Portföy</span>
+    </button>
   </nav>
 
   <script src="./mobil_veri.js"></script>
@@ -656,22 +830,56 @@
       }
     }
 
-    // 1. Üst Başlık & Makro Şerit
+    function buildAlphaBadgesHtml(r) {
+      const tags = [];
+      if (r.ksup === 'GUCLU_SUPURME' || r.ksup === 'BOFA_KAPANIS_SUPURME') {
+        tags.push(`<span class="a-tag hi-green">⚡ 17:30+ Süpürme (${fmtCompactLot(r.ksup_lot || 0, true)})</span>`);
+      } else if (r.ksup === 'KAPANIS_BOSALTMA') {
+        tags.push(`<span class="a-tag hi-warn">📉 Kapanış Satışı</span>`);
+      }
+      if (r.viop_k !== undefined && r.viop_k !== null && r.viop_k !== 0) {
+        if (r.viop_k > 250 && r.smart > 0) tags.push(`<span class="a-tag hi-green">🚀 VİOP+Spot Çift Boğa (+${r.viop_k}k)</span>`);
+        else if (r.viop_k < -300 && r.smart > 0) tags.push(`<span class="a-tag hi-warn">⚠️ VİOP Arbitraj (${r.viop_k}k)</span>`);
+      }
+      if (r.pgc_m) {
+        tags.push(`<span class="a-tag ${r.pgc_m > 0 ? 'hi-blue' : ''}">💸 PGÇ ${r.pgc_m > 0 ? '+' : ''}${r.pgc_m}M₺</span>`);
+      }
+      if (r.yab !== undefined && r.yab !== null) {
+        tags.push(`<span class="a-tag">🌍 Yabancı %${Number(r.yab).toFixed(1)}</span>`);
+      }
+      if (r.mkk_k !== undefined && r.mkk_k !== null) {
+        const kf = Number(r.mkk_kf || 0);
+        tags.push(`<span class="a-tag ${kf >= 0.3 ? 'hi-green' : ''}">🏛️ MKK Kur. %${Number(r.mkk_k).toFixed(1)} (${kf >= 0 ? '+' : ''}${kf.toFixed(1)}p)</span>`);
+      }
+      if (r.ciro_is && r.ciro_is >= 2.0) {
+        tags.push(`<span class="a-tag hi-green">📑 Yeni İş (%${Number(r.ciro_is).toFixed(1)} Ciro)</span>`);
+      }
+      if (r.poc) {
+        tags.push(`<span class="a-tag hi-blue">🧱 POC Kale: ${Number(r.poc).toFixed(2)}₺</span>`);
+      }
+      if (r.spk_n) {
+        tags.push(`<span class="a-tag hi-warn">⚖️ SPK Sicil (${r.spk_n})</span>`);
+      }
+      return tags.length ? `<div class="alpha-tags">${tags.join('')}</div>` : '';
+    }
+
+    // 1. Üst Başlık & Makro Şerit (+ Canlı VİOP Margin Call Barometresi)
     function initHeaderAndMacro() {
-      document.getElementById('hdr-sub').innerText = `Son Seans: ${D.son_seans || '-'} • Güncelleme: ${D.uretim_zamani || '-'}`;
+      document.getElementById('hdr-sub').innerText = `Seans: ${D.son_seans || '-'} • Senkron: ${(D.uretim_zamani || '-').slice(11, 16)}`;
       document.getElementById('hdr-seans').innerText = `${D.seans_sayisi || 0} SEANS`;
 
       document.getElementById('kpi-mutabakat').innerText = `${D.mutabakat_sayisi || 0} Hisse`;
       document.getElementById('kpi-alpha').innerText = `%${D.basari_orani || 0}`;
-      document.getElementById('kpi-islem').innerText = `${fmtInt(D.toplam_islem)} gerçekçi işlem`;
+      document.getElementById('kpi-islem').innerText = `${fmtInt(D.toplam_islem)} dürüst işlem`;
       const pm = Number(D.piyasa_medyan || 0);
       const pmEl = document.getElementById('kpi-piyasa');
       pmEl.innerText = `%${pm >= 0 ? '+' : ''}${pm.toFixed(2)}`;
       pmEl.className = 'k-val ' + (pm >= 0 ? 'pos' : 'neg');
-      document.getElementById('kpi-rejim').innerText = pm < -1.0 ? '🚨 Nakit Kalkanı' : '🟢 Normal Rejim';
+      const mc = D.viop_margin_call || {};
+      document.getElementById('kpi-rejim').innerText = pm < -0.8 ? '🚨 Savunma Kalkanı' : (mc.seviye === 'ASIRI_YUKSEK' ? '⚠️ Yüksek Margin Call' : '🟢 Aktif Taarruz');
       const bofa500 = (D.hisseler || []).filter(x => x.bofa > 500000).length;
       document.getElementById('kpi-bofa').innerText = `${bofa500} Hisse`;
-      document.getElementById('kpi-veto').innerText = `${D.veto_sayisi || 0} Sentinel Veto`;
+      document.getElementById('kpi-veto').innerText = `${D.veto_sayisi || 0} Veto Kalkanı`;
 
       const mOrder = [
         ['PETROL', '🛢️ Brent', '$'],
@@ -680,7 +888,17 @@
         ['EUR_TRY', '💶 Euro/TL', '₺'],
         ['EUR_USD', '⚖️ EUR/USD', '']
       ];
-      const mHtml = mOrder.map(([k, ad, sym]) => {
+      let mcChip = '';
+      if (mc && mc.tutar_milyon_tl) {
+        const mcChg = Number(mc.degisim_yuzde || 0);
+        const mcWarn = mc.seviye === 'YUKSEK' || mc.seviye === 'ASIRI_YUKSEK';
+        mcChip = `<div class="macro-chip" style="${mcWarn ? 'border-color:rgba(244,63,94,0.5);' : ''}">
+          <div class="m-lbl">⚡ VİOP Margin Call</div>
+          <div class="m-val">${Number(mc.tutar_milyon_tl).toFixed(0)}M ₺</div>
+          <div class="m-chg ${mcWarn ? 'neg' : 'pos'}">${mc.seviye} (%${mcChg >= 0 ? '+' : ''}${mcChg.toFixed(0)})</div>
+        </div>`;
+      }
+      const mHtml = mcChip + mOrder.map(([k, ad, sym]) => {
         const m = (D.makro || {})[k];
         if (!m) return '';
         const chg = Number(m.gunluk_fark_yuzde || 0);
@@ -694,7 +912,7 @@
       document.getElementById('macro-strip').innerHTML = mHtml;
     }
 
-    // 2. SEKME 1: YARIN YÜKSELİŞ ADAYLARI
+    // 2. SEKME 1: YARIN YÜKSELİŞ ADAYLARI (Premium Bento Tasarım)
     function setYarinMod(m, btn) {
       yarinMod = m;
       btn.parentElement.querySelectorAll('.f-pill').forEach(x => x.classList.remove('active'));
@@ -731,31 +949,53 @@
       document.getElementById('yarin-list').innerHTML = top.map((r, i) => {
         const gAlt = (Math.min(r.kap, r.mal) * 0.995).toFixed(2);
         const gUst = (r.kap * 1.022).toFixed(2);
-        const gapIptal = (r.kap * 1.035).toFixed(2);
-        const tp1 = (r.kap + (r.hedef - r.kap) * 0.5).toFixed(2);
+        const gapIptal = (r.kap * 1.04).toFixed(2);
+        const ringCls = r.karar === 'TAM_MUTABAKAT_AL' ? 'ring-ok' : '';
         return `<div class="stock-card">
           <div class="sc-top">
-            <div class="sc-ticker">#${i + 1} ${r.h} <small style="color:var(--blue);font-size:11px;">[${r.sek || '-'}]</small> <span class="sc-price ${r.gf >= 0 ? 'pos' : 'neg'}">${r.kap.toFixed(2)} TL (%${r.gf >= 0 ? '+' : ''}${r.gf.toFixed(2)})</span></div>
+            <div class="sc-ticker-wrap">
+              <div class="score-ring ${ringCls}">
+                <span class="sr-num">${r.skor.toFixed(0)}</span>
+                <span class="sr-lbl">SKOR</span>
+              </div>
+              <div>
+                <div class="sc-ticker">#${i + 1} ${r.h} <span class="sc-sector-tag">${r.sek || '-'}</span></div>
+                <div class="sc-price ${r.gf >= 0 ? 'pos' : 'neg'}" style="margin-top:2px;">${r.kap.toFixed(2)} ₺ (${r.gf >= 0 ? '+' : ''}${r.gf.toFixed(2)}%)</div>
+              </div>
+            </div>
             ${decisionBadge(r.karar)}
           </div>
-          <div class="sc-meta">
-            <span>Skor: <b style="color:#fff;">${r.skor.toFixed(1)}/100</b></span>
-            <span>💼 Kasa: <b>%${(r.kpay || 0).toFixed(1)}</b></span>
-            <span>İlk 5: <b>%${r.top5.toFixed(1)}</b></span>
+
+          ${buildAlphaBadgesHtml(r)}
+
+          <div class="level-grid">
+            <div class="lvl-cell">
+              <div class="lc-lbl">🛑 Akıllı Stop</div>
+              <div class="lc-val neg">${r.stop.toFixed(2)} ₺ <small style="font-size:9px;">(-%${r.spct})</small></div>
+            </div>
+            <div class="lvl-cell">
+              <div class="lc-lbl">🟢 Sabah Giriş</div>
+              <div class="lc-val">${gAlt}–${gUst}</div>
+            </div>
+            <div class="lvl-cell">
+              <div class="lc-lbl">🎯 ATR Hedef</div>
+              <div class="lc-val pos">${r.hedef.toFixed(2)} ₺ <small style="font-size:9px;">(+%${r.hpct})</small></div>
+            </div>
           </div>
-          <div class="sc-levels">
-            🟢 <b>Sabah Giriş:</b> ${gAlt} – ${gUst} TL &nbsp;|&nbsp; ⚠️ <b>Gap İptal:</b> &gt;${gapIptal} TL<br>
-            🎯 <b>TP1:</b> ${tp1} TL &nbsp;|&nbsp; 🚀 <b>ATR Hedef:</b> ${r.hedef.toFixed(2)} TL (+%${r.hpct})<br>
-            🛑 <b>ATR Stop:</b> ${r.stop.toFixed(2)} TL (-%${r.spct}) &nbsp;|&nbsp; 🏦 <b>Kurum Mal.:</b> ${r.mal.toFixed(2)} TL
-          </div>
+          <div class="rr-bar-track"></div>
+
           <div class="sc-meta">
             <span>🐋 BofA: <b class="${r.bofa >= 0 ? 'pos' : 'neg'}">${fmtSign(r.bofa)}</b></span>
-            <span>📊 RVol: <b>${r.rvol}x</b></span>
-            <span>📈 RSI: <b>${r.rsi.toFixed(0)}</b></span>
+            <span>🏦 Mal: <b style="color:#fff;">${r.mal.toFixed(2)}₺</b></span>
+            <span>İlk5: <b style="color:#fff;">%${r.top5.toFixed(0)}</b></span>
+            <span>💼 Kasa: <b style="color:#7dd3fc;">%${(r.kpay || 0).toFixed(1)}</b></span>
+          </div>
+          <div style="font-size:10.5px; color:var(--muted); margin-top:5px;">
+            ⚠️ Gap İptal: <b style="color:#fcd34d;">&gt;${gapIptal} ₺</b> • RVol: <b>${r.rvol}x</b> • RSI: <b>${r.rsi.toFixed(0)}</b>
           </div>
           <div class="sc-actions">
-            <button class="btn btn-primary" onclick="jumpRontgen('${r.h}')">🔍 Takas Röntgeni</button>
-            <button class="btn" onclick="quickAddPortfolio('${r.h}')">⭐ Takibime Ekle</button>
+            <button class="btn btn-primary" onclick="jumpRontgen('${r.h}')">🔍 Derin Takas Röntgeni</button>
+            <button class="btn" onclick="quickAddPortfolio('${r.h}')">⭐ Portföye Ekle</button>
           </div>
         </div>`;
       }).join('');
@@ -781,20 +1021,32 @@
         else if (radarFilt === 'tuzak') list = list.filter(x => x.sd === 'VETO' || x.kalip === 'YEMLEME_TUZAK');
       }
       document.getElementById('radar-count').innerText = `Toplam ${list.length} hisse eşleşti (ilk 40 gösteriliyor)`;
-      document.getElementById('radar-list').innerHTML = list.slice(0, 40).map(r => `
+      document.getElementById('radar-list').innerHTML = list.slice(0, 40).map(r => {
+        const ringCls = r.sd === 'VETO' ? 'ring-bad' : (r.karar === 'TAM_MUTABAKAT_AL' ? 'ring-ok' : '');
+        return `
         <div class="stock-card" onclick="jumpRontgen('${r.h}')" style="cursor:pointer;">
           <div class="sc-top">
-            <div class="sc-ticker">${r.h} <span class="sc-price ${r.gf >= 0 ? 'pos' : 'neg'}">${r.kap.toFixed(2)} TL (%${r.gf >= 0 ? '+' : ''}${r.gf.toFixed(2)})</span></div>
+            <div class="sc-ticker-wrap">
+              <div class="score-ring ${ringCls}">
+                <span class="sr-num">${r.skor.toFixed(0)}</span>
+                <span class="sr-lbl">PUAN</span>
+              </div>
+              <div>
+                <div class="sc-ticker">${r.h} <span class="sc-sector-tag">${r.sek || '-'}</span></div>
+                <div class="sc-price ${r.gf >= 0 ? 'pos' : 'neg'}" style="margin-top:2px;">${r.kap.toFixed(2)} ₺ (${r.gf >= 0 ? '+' : ''}${r.gf.toFixed(2)}%)</div>
+              </div>
+            </div>
             ${decisionBadge(r.karar)}
           </div>
-          <div class="sc-meta">
-            <span>Skor: <b style="color:#fff;">${r.skor.toFixed(1)}</b></span>
+          ${buildAlphaBadgesHtml(r)}
+          <div class="sc-meta" style="margin-top:4px;">
             <span>🐋 BofA: <b class="${r.bofa >= 0 ? 'pos' : 'neg'}">${fmtSign(r.bofa)}</b></span>
-            <span>🛑 ${r.stop.toFixed(2)} / 🎯 ${r.hedef.toFixed(2)}</span>
+            <span>🛑 ${r.stop.toFixed(2)}₺ / 🎯 ${r.hedef.toFixed(2)}₺</span>
           </div>
-          <div style="font-size:11px; color:var(--blue); margin-top:5px;">${r.ozet}</div>
+          <div style="font-size:11px; color:#93c5fd; margin-top:6px; line-height:1.45;">${r.ozet}</div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     // 4. SEKME 3: HİSSE DERİN AKD & TAKAS RÖNTGENİ (3 İNTERAKTİF ŞEMA + TABLO)
@@ -1476,8 +1728,32 @@
       box.innerHTML = `
         <div class="stock-card">
           <div class="sc-top">
-            <div class="sc-ticker">${r.h} <span class="sc-price ${r.gf >= 0 ? 'pos' : 'neg'}">${r.kap.toFixed(2)} TL (%${r.gf >= 0 ? '+' : ''}${r.gf.toFixed(2)})</span></div>
+            <div class="sc-ticker-wrap">
+              <div class="score-ring ${r.sd === 'VETO' ? 'ring-bad' : (r.karar === 'TAM_MUTABAKAT_AL' ? 'ring-ok' : '')}">
+                <span class="sr-num">${r.skor.toFixed(0)}</span>
+                <span class="sr-lbl">SKOR</span>
+              </div>
+              <div>
+                <div class="sc-ticker">${r.h} <span class="sc-sector-tag">${r.sek || '-'}</span></div>
+                <div class="sc-price ${r.gf >= 0 ? 'pos' : 'neg'}" style="margin-top:2px;">${r.kap.toFixed(2)} ₺ (${r.gf >= 0 ? '+' : ''}${r.gf.toFixed(2)}%)</div>
+              </div>
+            </div>
             ${decisionBadge(r.karar)}
+          </div>
+          ${buildAlphaBadgesHtml(r)}
+          <div class="level-grid">
+            <div class="lvl-cell">
+              <div class="lc-lbl">🛑 Akıllı Stop</div>
+              <div class="lc-val neg">${r.stop.toFixed(2)} ₺ (-%${r.spct})</div>
+            </div>
+            <div class="lvl-cell">
+              <div class="lc-lbl">🏦 Kurum Mal.</div>
+              <div class="lc-val">${r.mal.toFixed(2)} ₺</div>
+            </div>
+            <div class="lvl-cell">
+              <div class="lc-lbl">🎯 ATR Hedef</div>
+              <div class="lc-val pos">${r.hedef.toFixed(2)} ₺ (+%${r.hpct})</div>
+            </div>
           </div>
           <div class="sc-levels">
             🤖 <b>QUANT-X:</b> ${decisionBadge(r.qo)} ${r.qy}<br>
@@ -1485,8 +1761,7 @@
             🛡️ <b>SENTINEL-9:</b> ${decisionBadge(r.sd)} ${r.sy}<br>
             📡 <b>KAP-INTEL:</b> ${decisionBadge(r.ko || 'NÖTR')} ${r.ky || 'Resmi KAP akışı temiz'}<br>
             🌍 <b>MACRO-TAKAS:</b> ${decisionBadge(r.mo || 'NÖTR')} ${r.my || '-'}<br>
-            🧠 <b>NEXUS-PRIME (${r.skor.toFixed(1)}p • ${r.sek || '-'}):</b> <span style="color:var(--blue);">${r.ozet}</span><br>
-            🛑 <b>ATR Stop:</b> ${r.stop.toFixed(2)} TL (-%${r.spct}) &nbsp;|&nbsp; 🎯 <b>ATR Hedef:</b> ${r.hedef.toFixed(2)} TL (+%${r.hpct}) &nbsp;|&nbsp; 💼 <b>Kasa:</b> %${(r.kpay || 0).toFixed(1)}
+            🧠 <b>NEXUS-PRIME (💼 Kasa %${(r.kpay || 0).toFixed(1)}):</b> <span style="color:var(--blue);">${r.ozet}</span>
           </div>
           <button class="btn btn-green" style="width:100%;" onclick="quickAddPortfolio('${r.h}')">⭐ Portföy Takibime Ekle (${r.h})</button>
         </div>
