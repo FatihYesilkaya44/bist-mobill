@@ -697,6 +697,12 @@
       <button class="btn btn-green" style="flex:0 0 auto; padding:0 14px;" onclick="askOfficeCouncil()">Konseyi Topla</button>
     </div>
 
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <button id="mob-fetch-btn" class="btn btn-green" style="width:100%; padding:11px 12px; font-size:12.2px;" onclick="triggerManualFetchMobile()">
+        🚀 Manuel Veri Çek &amp; Analizi Başlat (Son Seans)
+      </button>
+    </div>
+
     <div class="office-wrap">
       <canvas id="mobileOfficeCanvas" width="420" height="270"></canvas>
     </div>
@@ -1915,6 +1921,31 @@
       `;
     }
 
+    async function triggerManualFetchMobile() {
+      const btn = document.getElementById('mob-fetch-btn');
+      const isLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+      const apiBase = (location.port === '8502') ? location.origin : 'http://127.0.0.1:8502';
+      try {
+        if (btn) { btn.disabled = true; btn.innerText = '⏳ Sunucuya komut iletiliyor...'; }
+        const resp = await fetch(`${apiBase}/api/calistir`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ komut: 'tam_otomasyon' })
+        });
+        const j = await resp.json();
+        addRadio('KOMUTA', j.mesaj || '🚀 Manuel veri çekimi başlatıldı!');
+        alert(j.mesaj || '🚀 Manuel veri çekimi başlatıldı!');
+      } catch (e) {
+        const msg = isLocal
+          ? '⚠️ Yerel Sanal Ofis sunucusu (:8502) kapalı. OFISI_AC.bat veya MANUEL_VERI_CEK.bat dosyasını çalıştırın.'
+          : '📲 Uzaktan (Bulut) moddasınız: Bilgisayarınız açıksa Telegram Kayıtlı Mesajlar (veya Bot) ekranına  /tara  yazarak uzaktan veri çekimini anında başlatabilirsiniz!';
+        addRadio('KOMUTA', msg);
+        alert(msg);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = '🚀 Manuel Veri Çek & Analizi Başlat (Son Seans)'; }
+      }
+    }
+
     function askOfficeCouncil() {
       const kod = (document.getElementById('ofis-inp').value || '').trim().toUpperCase();
       if (!kod) return;
@@ -2303,7 +2334,7 @@
     })();
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=9').then((reg) => {
+      navigator.serviceWorker.register('./sw.js?v=10').then((reg) => {
         try { reg.update(); } catch (_) {}
       }).catch(() => {});
     }
