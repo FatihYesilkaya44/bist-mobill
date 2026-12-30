@@ -1654,6 +1654,22 @@
       }
     }
 
+    function buildOracleInlineHtml(r) {
+      const bs = D.bas_stratejist || {};
+      const lItem = (bs.long_yorumlar || []).find(x => String(x.hisse || '').toUpperCase() === r.h);
+      if (lItem) {
+        return `<span class="badge b-ok">ÜST KONSEY #%${lItem.guven_puani || '-'}</span> <span style="color:#ffa657;">${lItem.takas_ve_kap_sentezi || ''} <b>(${lItem.giris_ve_risk_plani || ''})</b></span>`;
+      }
+      const sItem = (bs.bist50_short_adaylari || []).find(x => String(x.hisse || '').toUpperCase() === r.h);
+      if (sItem) {
+        return `<span class="badge b-bad">${sItem.aksiyon || 'UZAK DUR'}</span> <span style="color:#fda4af;">${sItem.gerekce || ''}</span>`;
+      }
+      if (r.sd === 'VETO') {
+        return `<span class="badge b-bad">VETO</span> <span style="color:var(--muted);">Sentinel-9 risk kalkanına takıldığı için Üst Konsey havuzuna alınmadı.</span>`;
+      }
+      return `<span class="badge b-warn">SENTEZ</span> <span style="color:#ffa657;">Maliyet farkı %${r.cdiff >= 0 ? '+' : ''}${r.cdiff} • İlk5 sıkışma %${r.top5} • Akıllı stop ${r.stop.toFixed(2)}₺ altında kapanışta çıkılmalı, sabah yüksek gap kovalanmamalı.</span>`;
+    }
+
     function jumpRontgen(kod) {
       const navBtn = document.querySelectorAll('.nav-item')[2];
       switchTab('rontgen', navBtn);
@@ -1761,7 +1777,8 @@
             🛡️ <b>SENTINEL-9:</b> ${decisionBadge(r.sd)} ${r.sy}<br>
             📡 <b>KAP-INTEL:</b> ${decisionBadge(r.ko || 'NÖTR')} ${r.ky || 'Resmi KAP akışı temiz'}<br>
             🌍 <b>MACRO-TAKAS:</b> ${decisionBadge(r.mo || 'NÖTR')} ${r.my || '-'}<br>
-            🧠 <b>NEXUS-PRIME (💼 Kasa %${(r.kpay || 0).toFixed(1)}):</b> <span style="color:var(--blue);">${r.ozet}</span>
+            🧠 <b>NEXUS-PRIME (💼 Kasa %${(r.kpay || 0).toFixed(1)}):</b> <span style="color:var(--blue);">${r.ozet}</span><br>
+            🧙‍♂️ <b>7. AJAN ORACLE-LLM:</b> ${buildOracleInlineHtml(r)}
           </div>
           <button class="btn btn-green" style="width:100%;" onclick="quickAddPortfolio('${r.h}')">⭐ Portföy Takibime Ekle (${r.h})</button>
         </div>
@@ -1907,11 +1924,11 @@
         return;
       }
       mobMeeting = true;
-      mobBanner = `6 AJAN TOPLANTISI: ${kod} -> ${r.karar} (${r.skor}p)`;
+      mobBanner = `7 AJAN TOPLANTISI: ${kod} -> ${r.karar} (${r.skor}p)`;
       if (mobMeetTimer) clearTimeout(mobMeetTimer);
       mobMeetTimer = setTimeout(() => { mobMeeting = false; mobBanner = `${D.son_seans} • ${kod}: ${r.karar}`; }, 8000);
 
-      addRadio('KONSEY', `🔔 ${kod} (${r.kap.toFixed(2)} TL • ${r.sek || '-'}) için 6 Ajan toplantı masasında!`);
+      addRadio('KONSEY', `🔔 ${kod} (${r.kap.toFixed(2)} TL • ${r.sek || '-'}) için 7 Ajan toplantı masasında!`);
       setTimeout(() => addRadio('QUANT-X', `${kod}: ${r.qo} (${r.qs}p) | RVol ${r.rvol}x | RSI ${r.rsi}`), 300);
       setTimeout(() => addRadio('CYBER-BOFA', `${kod}: ${r.bo} (${r.bs}p) | BofA ${fmtSign(r.bofa)} lot`), 700);
       setTimeout(() => addRadio('SENTINEL-9', `${kod}: ${r.sd} | ${r.sy}`), 1100);
@@ -2286,7 +2303,9 @@
     })();
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=9').then((reg) => {
+        try { reg.update(); } catch (_) {}
+      }).catch(() => {});
     }
   </script>
 </body>
