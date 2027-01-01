@@ -698,8 +698,11 @@
     </div>
 
     <div style="display:flex; gap:8px; margin-bottom:10px;">
-      <button id="mob-fetch-btn" class="btn btn-green" style="width:100%; padding:11px 12px; font-size:12.2px;" onclick="triggerManualFetchMobile()">
-        🚀 Manuel Veri Çek &amp; Analizi Başlat (Son Seans)
+      <button id="mob-fetch-btn" class="btn btn-green" style="flex:1.25; padding:11px 10px; font-size:11.8px;" onclick="triggerManualFetchMobile()">
+        🚀 Manuel Veri Çek
+      </button>
+      <button id="mob-stop-btn" class="btn" style="flex:1; padding:11px 10px; font-size:11.8px; background:linear-gradient(135deg,#be123c,#e11d48); border-color:rgba(253,164,175,0.5); color:#fff; box-shadow:0 4px 14px rgba(225,29,72,0.28);" onclick="triggerStopFetchMobile()">
+        🛑 Taramayı Durdur
       </button>
     </div>
 
@@ -1942,7 +1945,31 @@
         addRadio('KOMUTA', msg);
         alert(msg);
       } finally {
-        if (btn) { btn.disabled = false; btn.innerText = '🚀 Manuel Veri Çek & Analizi Başlat (Son Seans)'; }
+        if (btn) { btn.disabled = false; btn.innerText = '🚀 Manuel Veri Çek'; }
+      }
+    }
+
+    async function triggerStopFetchMobile() {
+      const btn = document.getElementById('mob-stop-btn');
+      const isLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+      const apiBase = (location.port === '8502') ? location.origin : 'http://127.0.0.1:8502';
+      try {
+        if (btn) { btn.disabled = true; btn.innerText = '⏳ Durduruluyor...'; }
+        const resp = await fetch(`${apiBase}/api/durdur`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const j = await resp.json();
+        addRadio('KORUMA', j.mesaj || '🛑 Tarama durduruldu ve veri havuzu korundu.');
+        alert(j.mesaj || '🛑 Tarama durduruldu.');
+      } catch (e) {
+        const msg = isLocal
+          ? '⚠️ Yerel Sanal Ofis sunucusu (:8502) kapalı. TARAMAYI_DURDUR.bat dosyasını çalıştırın.'
+          : '📲 Uzaktan (Bulut) moddasınız: Telegram Kayıtlı Mesajlar (veya Bot) ekranına  /durdur  yazarak evdeki bilgisayarınızda çalışan taramayı anında durdurup yarım veriyi temizleyebilirsiniz!';
+        addRadio('KORUMA', msg);
+        alert(msg);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = '🛑 Taramayı Durdur'; }
       }
     }
 
@@ -2334,7 +2361,7 @@
     })();
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=10').then((reg) => {
+      navigator.serviceWorker.register('./sw.js?v=11').then((reg) => {
         try { reg.update(); } catch (_) {}
       }).catch(() => {});
     }
